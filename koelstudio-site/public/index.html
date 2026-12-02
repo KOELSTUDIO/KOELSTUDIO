@@ -208,7 +208,7 @@ function renderMisc(){
  $('#swc').innerHTML=COLORS.map(c=>`<figure><div class="pm" style="background:${c[1]};width:calc(var(--u)*7);height:calc(var(--u)*8.5);padding:6px 6px 24px;box-sizing:border-box"><div style="background:#8a8672"></div></div>${c[0]}</figure>`).join('');
  $('#sws').innerHTML=S.cfg.prods.filter(p=>p.t=='pol').map(p=>`<figure><div class="pm" style="width:calc(var(--u)*${p.w});height:calc(var(--u)*${p.h});padding:5px 5px 20px;box-sizing:border-box"><div style="background:#8a8672"></div></div>${p.n.replace('Polaroid ','')}<br>${p.w}×${p.h} · ${rp(price(p))}</figure>`).join('')}
 let tkS='';
-function renderTicker(){const t=S.ticker.map(o=>`<span>${esc(mask(o.n)} baru saja membeli ${esc(o.item)}</span>`).join(''),el=$('#tk');if(t==tkS)return;tkS=t;if(!t){el.style.display='none';return}el.style.display='block';el.innerHTML=`<div>${t+t+t+t}</div>`}
+function renderTicker(){const t=S.ticker.map(o=>`<span>${esc(mask(o.n))} baru saja membeli ${esc(o.item)}</span>`).join(''),el=$('#tk');if(t==tkS)return;tkS=t;if(!t){el.style.display='none';return}el.style.display='block';el.innerHTML=`<div>${t+t+t+t}</div>`}
 
 /* ===== SLIDER ===== */
 let si=0,sT;
