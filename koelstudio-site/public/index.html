@@ -274,7 +274,7 @@ const FR={};function fimg(u){if(!u)return null;if(!FR[u]){const i=new Image();i.
 function mkRender(){const p=P(MK.pid);
  if(!p){$('#mkbox').innerHTML=`<div class="row" style="max-width:440px"><span class="tag">Akses terkunci</span><label>Kode akses</label><input id="ac" placeholder="AK-XXXXXX" onkeydown="if(event.key=='Enter')unlock()"><button class="btn gold" onclick="unlock()">Buka Akses</button><p style="margin:10px 0 6px">Belum punya kode? <a href="#produk" style="color:var(--gold)">Bayar & beli akses</a></p><button class="btn g" onclick="contact()">Hubungi Admin</button></div>`;return}
  const tp=p.t=='tpl';
- $('#mkbox').innerHTML=`<div class="row"><span style="color:var(--gold)">● Akses aktif</span> · ${esc(p.n)} (${p.w}×${p.h} cm) · ukuran & desain otomatis sesuai pembelian <br><button class="btn g" onclick="contact()">Hubungi Admin</button><button class="btn g" onclick="MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');mkRender()">Keluar</button></div>
+ $('#mkbox').innerHTML=`<div class="row"><span style="color:var(--gold)">● Akses aktif</span> · ${esc(p.n)} (${p.w}×${p.h} cm) · ukuran & desain otomatis sesuai pembelian <br><button class="btn g" onclick="contact()">Hubungi Admin</button><button class="btn g" onclick="keluar()">Keluar</button></div>
  <div class="mk"><div style="text-align:center"><canvas id="cv"></canvas></div><div>
  ${tp?`<label>Desain</label><p style="margin-bottom:10px">${esc(TH[p.th]?.[0]||p.n)} <small style="color:var(--mut)">(warna default tidak tersedia untuk polaroid custom)</small></p>`:`<label>Warna default</label><div class="cl">${COLORS.map((c,i)=>`<button class="${i==mk.col?'on':''}" onclick="mk.col=${i};mkRender()">${c[0]}</button>`).join('')}</div>`}
  <button class="btn g" onclick="pick(d=>ld(d),4096)">+ Tambah foto</button>
@@ -289,7 +289,16 @@ function mkRender(){const p=P(MK.pid);
  <button class="btn gold" onclick="saveImg()">Simpan ke perangkat (HD)</button> <button class="btn g" onclick="printImg()">Cetak langsung</button> <button class="btn g" onclick="albumForm()">Bagikan ke Album</button></div></div>`;draw()}
 function ld(d){const i=new Image();i.onload=()=>{mk.img=i;draw()};i.src=d}
 async function unlock(){const c=$('#ac').value.trim().toUpperCase();try{const r=await api('verify',{code:c});MK={code:c,pid:r.pid};localStorage.ac=c;localStorage.acp=r.pid;mkRender()}catch(e){alert(e.message)}}
-function render(cv,k){const p=P(MK.pid),L=LY(p),{W,H,m:bx,bw,bh}=L,by=bx,g=cv.getContext('2d');cv.width=Math.round(W*k);cv.height=Math.round(H*k);g.scale(cv.width/W,cv.height/H);g.imageSmoothingQuality='high';
+async function keluar(){
+  if(!confirm('Setelah keluar, kode akses ini HANGUS dan tidak bisa dipakai lagi. Pastikan hasil polaroid sudah disimpan. Lanjutkan?'))return;
+  try{
+    await api('logout',{code:MK.code});
+    MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');
+    mk.img=null;mkRender();
+    alert('Kamu sudah keluar. Kode akses tidak berlaku lagi.');
+  }catch(e){alert(e.message)}
+}
+  function render(cv,k){const p=P(MK.pid),L=LY(p),{W,H,m:bx,bw,bh}=L,by=bx,g=cv.getContext('2d');cv.width=Math.round(W*k);cv.height=Math.round(H*k);g.scale(cv.width/W,cv.height/H);g.imageSmoothingQuality='high';
  let ink;if(p.t=='tpl'){frame(g,W,H,TH[p.th]);ink=TH[p.th][2]}else{const c=COLORS[mk.col];g.fillStyle=c[1];g.fillRect(0,0,W,H);ink=c[2]}
  g.fillStyle=(p.t=='tpl'?TH[p.th][1][1]:COLORS[mk.col][1])=='#14130f'?'#0a0a07':'#00000018';g.fillRect(bx,by,bw,bh);
  if(mk.img){const i=mk.img,ct=Math.min(bw/i.width,bh/i.height),cr=Math.max(bw/i.width,bh/i.height);let s=ct;
