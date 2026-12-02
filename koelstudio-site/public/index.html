@@ -268,8 +268,8 @@ async function loadHist(){const m=my(),el=$('#hr');if(!el)return;if(!m.length){e
 async function addInv(){const inv=$('#hq').value.trim().toUpperCase();try{const l=(await api('mine',{invs:[inv]})).orders;if(!l[0])return alert('Invoice tidak ditemukan');const m=my();if(!m.some(x=>x.inv==inv)){m.push({inv,pid:l[0].pid});localStorage.my=JSON.stringify(m)}loadHist()}catch(e){alert(e.message)}}
 
 /* ===== POLAROID MAKER ===== */
-let mk={img:null,col:0,fit:'auto',z:1,x:0,y:0,cap:''},MK={code:localStorage.ac||'',pid:localStorage.acp||''};
-const FR={};function fimg(u){if(!u)return null;if(!FR[u]){const i=new Image();i.onload=()=>draw();i.src=u;FR[u]=i}return FR[u].complete&&FR[u].naturalWidth?FR[u]:null}
+let mk={img:null,col:0,fit:'auto',z:1,x:0,y:0,cap:'',font:'Georgia',size:26,it:true,bd:false,tc:''},MK={code:localStorage.ac||'',pid:localStorage.acp||''};
+const FONTS=['Georgia','Arial','Courier New','Times New Roman','Trebuchet MS','Comic Sans MS','Brush Script MT','Impact'];
 function mkRender(){const p=P(MK.pid);
  if(!p){$('#mkbox').innerHTML=`<div class="row" style="max-width:440px"><span class="tag">Akses terkunci</span><label>Kode akses</label><input id="ac" placeholder="AK-XXXXXX" onkeydown="if(event.key=='Enter')unlock()"><button class="btn gold" onclick="unlock()">Buka Akses</button><p style="margin:10px 0 6px">Belum punya kode? <a href="#produk" style="color:var(--gold)">Bayar & beli akses</a></p><button class="btn g" onclick="contact()">Hubungi Admin</button></div>`;return}
  const tp=p.t=='tpl';
@@ -280,6 +280,10 @@ function mkRender(){const p=P(MK.pid);
  <label style="display:block;margin-top:10px">Penyesuaian foto</label><div class="sz"><button class="${mk.fit=='auto'?'on':''}" onclick="mk.fit='auto';mkRender()">Otomatis</button><button class="${mk.fit=='contain'?'on':''}" onclick="mk.fit='contain';mkRender()">Utuh (tanpa potong)</button><button class="${mk.fit=='manual'?'on':''}" onclick="mk.fit='manual';mkRender()">Sesuaikan sendiri</button></div>
  ${mk.fit=='manual'?`<label>Zoom</label><input type="range" min=".3" max="3" step=".01" value="${mk.z}" oninput="mk.z=+this.value;draw()"><label>Geser X</label><input type="range" min="-1" max="1" step=".01" value="${mk.x}" oninput="mk.x=+this.value;draw()"><label>Geser Y</label><input type="range" min="-1" max="1" step=".01" value="${mk.y}" oninput="mk.y=+this.value;draw()">`:''}
  <label>Teks bawah (opsional)</label><input maxlength="40" value="${esc(mk.cap)}" oninput="mk.cap=this.value;draw()">
+ <label>Font teks</label><select onchange="mk.font=this.value;draw()">${FONTS.map(f=>`<option ${f==mk.font?'selected':''}>${f}</option>`).join('')}</select>
+ <label>Ukuran teks</label><input type="range" min="14" max="64" step="1" value="${mk.size}" oninput="mk.size=+this.value;draw()">
+ <label>Warna teks</label><input type="color" value="${mk.tc||'#333333'}" oninput="mk.tc=this.value;draw()">
+ <div class="sz" style="margin-bottom:10px"><button class="${mk.it?'on':''}" onclick="mk.it=!mk.it;mkRender()">Miring</button><button class="${mk.bd?'on':''}" onclick="mk.bd=!mk.bd;mkRender()">Tebal</button></div>
  <label>Kualitas simpan</label><select id="dpi"><option value="600">HD 600 DPI</option><option value="300">Standar cetak 300 DPI</option></select>
  <button class="btn gold" onclick="saveImg()">Simpan ke perangkat (HD)</button> <button class="btn g" onclick="printImg()">Cetak langsung</button> <button class="btn g" onclick="albumForm()">Bagikan ke Album</button></div></div>`;draw()}
 function ld(d){const i=new Image();i.onload=()=>{mk.img=i;draw()};i.src=d}
@@ -292,7 +296,11 @@ function render(cv,k){const p=P(MK.pid),L=LY(p),{W,H,m:bx,bw,bh}=L,by=bx,g=cv.ge
   const w=i.width*s,h=i.height*s,ox=mk.fit=='manual'?mk.x*bw/2:0,oy=mk.fit=='manual'?mk.y*bh/2:0;
   g.save();g.beginPath();g.rect(bx,by,bw,bh);g.clip();g.drawImage(i,bx+(bw-w)/2+ox,by+(bh-h)/2+oy,w,h);g.restore()}
  const f=p.t=='tpl'&&fimg(p.frame);if(f)g.drawImage(f,0,0,W,H);
- g.fillStyle=ink;g.font='italic 26px Georgia';g.textAlign='center';g.fillText(mk.cap,W/2,H-45)}
+ g.fillStyle=mk.tc||ink;g.textAlign='center';
+const fnt=s=>`${mk.it?'italic ':''}${mk.bd?'bold ':''}${s}px "${mk.font}",serif`;
+let sz=mk.size;g.font=fnt(sz);
+const tw=g.measureText(mk.cap).width;if(tw>bw){sz=Math.floor(sz*bw/tw);g.font=fnt(sz)}
+g.fillText(mk.cap,W/2,H-45)}
 function draw(){const cv=$('#cv');if(cv&&P(MK.pid))render(cv,1)}
 const CT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc=u=>{let c=-1;for(const b of u)c=CT[(c^b)&255]^(c>>>8);return(~c)>>>0};
