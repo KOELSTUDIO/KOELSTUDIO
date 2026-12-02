@@ -65,7 +65,7 @@ export async function onRequest({request:q,env}){
    if(B.st){if(!ST.includes(B.st))return E('Status salah');await R('UPDATE orders SET st=? WHERE inv=?',B.st,B.inv).run()}
    if(B.hide!==undefined)await R('UPDATE orders SET hide=? WHERE inv=?',B.hide?1:0,B.inv).run();
    let code=o.code;if(B.code){const pr=(await getCfg()).prods.find(x=>x.id==o.pid);if(pr&&pr.t=='inv')return E('Produk undangan tidak memakai kode akses');
-    if(!OK.includes(B.st||o.st))return E('Ubah status ke berhasil/selesai dulu');if(!code||o.revoked){code='AK-'+rid(6);await R('UPDATE orders SET code=? revoked=0 WHERE inv=?',code,B.inv).run()}}
+    if(!OK.includes(B.st||o.st))return E('Ubah status ke berhasil/selesai dulu');if(!code||o.revoked){code='AK-'+rid(6);await R('UPDATE orders SET code=?,revoked=0 WHERE inv=?',code,B.inv).run()}}
    return J({ok:1,code})}
   if(key=='admin/review/del'){await R('DELETE FROM reviews WHERE inv=?',B.inv).run();return J({ok:1})}
   if(key=='admin/album')return J({album:(await R('SELECT id,name,cap,img,w,h,ok,ts FROM album ORDER BY ok ASC, ts DESC LIMIT 300').all()).results});
