@@ -271,7 +271,7 @@ async function addInv(){const inv=$('#hq').value.trim().toUpperCase();try{const 
 let mk={img:null,col:0,fit:'auto',z:1,x:0,y:0,cap:'',font:'Georgia',size:26,it:true,bd:false,tc:''},MK={code:localStorage.ac||'',pid:localStorage.acp||''};
 const FONTS=['Georgia','Arial','Courier New','Times New Roman','Trebuchet MS','Comic Sans MS','Brush Script MT','Impact'];
 const FR={};function fimg(u){if(!u)return null;if(!FR[u]){const i=new Image();i.onload=()=>draw();i.src=u;FR[u]=i}return FR[u].complete&&FR[u].naturalWidth?FR[u]:null}
-function mkRender(){...
+function mkRender(){const p=P(MK.pid);
  if(!p){$('#mkbox').innerHTML=`<div class="row" style="max-width:440px"><span class="tag">Akses terkunci</span><label>Kode akses</label><input id="ac" placeholder="AK-XXXXXX" onkeydown="if(event.key=='Enter')unlock()"><button class="btn gold" onclick="unlock()">Buka Akses</button><p style="margin:10px 0 6px">Belum punya kode? <a href="#produk" style="color:var(--gold)">Bayar & beli akses</a></p><button class="btn g" onclick="contact()">Hubungi Admin</button></div>`;return}
  const tp=p.t=='tpl';
  $('#mkbox').innerHTML=`<div class="row"><span style="color:var(--gold)">● Akses aktif</span> · ${esc(p.n)} (${p.w}×${p.h} cm) · ukuran & desain otomatis sesuai pembelian <br><button class="btn g" onclick="contact()">Hubungi Admin</button><button class="btn g" onclick="MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');mkRender()">Keluar</button></div>
