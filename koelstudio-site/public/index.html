@@ -7,6 +7,7 @@
 <meta name="description" content="KOELSTUDIO: polaroid digital, polaroid custom, undangan digital dan undangan ulang tahun.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
@@ -134,6 +135,17 @@ canvas{max-width:100%;max-height:440px;background:#D8E6E9;border-radius:12px;box
 .pill{font:700 11px var(--sans);padding:3px 10px;border-radius:99px;letter-spacing:.04em}
 .pill.on{background:rgba(114,166,183,.2);color:var(--acc-d)}.pill.off{background:#F1D9DC;color:#9B2C3B}
 .fab{position:fixed;right:18px;bottom:18px;z-index:30;background:var(--ink);color:#fff;border:0;border-radius:99px;padding:12px 18px;font:600 13px var(--sans);cursor:pointer;box-shadow:0 12px 28px -10px rgba(30,45,51,.6)}
+/* ===== Popup notifikasi (SweetAlert2) ===== */
+.swal2-container{z-index:2000!important}
+.swal2-container.swal2-backdrop-show{background:rgba(20,35,40,.42)!important;backdrop-filter:blur(4px)}
+.swal2-popup{border-radius:24px!important;border:1px solid var(--line)!important;font-family:var(--sans)!important;padding:1.6em 1.4em 1.5em!important;box-shadow:0 30px 80px -30px rgba(20,35,40,.55)!important}
+.swal2-title{font-family:var(--serif)!important;font-weight:700!important;color:var(--ink)!important;font-size:30px!important;padding-top:.4em!important}
+.swal2-html-container{color:var(--mut)!important;font-size:15.5px!important;line-height:1.6!important}
+.swal2-actions{gap:10px}
+.swal2-styled{border-radius:99px!important;padding:11px 24px!important;font:600 14px var(--sans)!important;margin:0!important;box-shadow:none!important}
+.swal2-styled:focus{box-shadow:0 0 0 3px rgba(114,166,183,.35)!important}
+.swal2-icon{border-width:3px!important;margin-top:1.2em!important}
+@media(max-width:700px){.swal2-popup{width:calc(100vw - 28px)!important}.swal2-title{font-size:25px!important}.swal2-actions{width:100%}.swal2-actions .swal2-styled{flex:1}}
 footer{border-top:1px solid var(--line);padding:32px 0;text-align:center;font:13px var(--sans);color:var(--mut)}
 </style>
 </head>
@@ -207,6 +219,18 @@ const openM=(h,c='')=>{const ov=$('#ov'),md=$('#md'),was=ov.classList.contains('
  else gsap.fromTo(md,{y:14,opacity:.3},{y:0,opacity:1,duration:.35,ease:'power2.out'})};
 const closeM=()=>{const ov=$('#ov');gsap.killTweensOf([ov,$('#md')]);gsap.to($('#md'),{y:30,scale:.96,opacity:0,duration:.25,ease:'power2.in'});gsap.to(ov,{opacity:0,duration:.25,onComplete:()=>ov.classList.remove('on')})};
 $('#ov').onclick=e=>{if(e.target.id=='ov')closeM()};
+
+/* ===== NOTIFIKASI ELEGAN (pengganti alert & confirm bawaan browser) ===== */
+const SW=window.Swal?Swal.mixin({background:'#F7FAFA',color:'#1E2D33',iconColor:'#72A6B7',confirmButtonColor:'#1E2D33',cancelButtonColor:'#A9B7BB',reverseButtons:true,buttonsStyling:true}):null;
+const _alert=window.alert.bind(window),_confirm=window.confirm.bind(window);
+function guessIcon(t){t=String(t).toLowerCase();
+ if(/terima kasih|berhasil|sudah keluar|tersimpan|terkirim|disalin/.test(t))return'success';
+ if(/gagal|salah|tidak ditemukan|tidak valid|tidak berlaku|kesalahan|error|ditolak|habis/.test(t))return'error';
+ if(/lengkapi|pilih|tambahkan|wajib|dulu|isi |belum/.test(t))return'warning';return'info'}
+const TITLE={success:'Berhasil',error:'Oops…',warning:'Perhatian',info:'Info'};
+function say(t,icon,title){if(!SW)return _alert(t);const ic=icon||guessIcon(t);return SW.fire({icon:ic,title:title||TITLE[ic],text:String(t),confirmButtonText:'OK'})}
+async function ask(t,o={}){if(!SW)return _confirm(t);const r=await SW.fire({icon:o.icon||'warning',iconColor:o.danger?'#B4233C':'#72A6B7',title:o.title||'Konfirmasi',text:t,showCancelButton:true,confirmButtonText:o.ok||'Ya, lanjutkan',cancelButtonText:o.no||'Batal',confirmButtonColor:o.danger?'#9B2C3B':'#1E2D33',focusCancel:!!o.danger});return!!r.isConfirmed}
+window.alert=t=>{say(t)};
 function contact(inv){const o=inv&&(my().find(x=>x.inv==inv)||{inv});const t=inv?`Halo admin KOELSTUDIO, pesanan saya belum bisa diakses.\nInvoice: ${inv}`:'Halo admin KOELSTUDIO, saya butuh bantuan.';window.open(`https://wa.me/${S.cfg.wa}?text=${encodeURIComponent(t)}`,'_blank')}
 
 /* ===== DESAIN ===== */
@@ -261,7 +285,7 @@ function renderAlbum(dir=0){const n=S.album.length,pg=Math.max(1,Math.ceil(n/6))
 function albPg(d){const pg=Math.max(1,Math.ceil(S.album.length/6));ap=(ap+d+pg)%pg;renderAlbum(d)}
 let ai=null;
 function albumForm(){ai=null;openM(`<h2>Bagikan Momenmu</h2><p style="font-size:13px;margin:6px 0 12px">Khusus pembeli polaroid. Fotomu tampil di album setelah disetujui admin, dengan ukuran polaroid yang kamu beli.</p><label>Kode akses</label><input id="ak" value="${esc(MK.code)}"><label>Nama</label><input id="an" maxlength="40"><label>Keterangan</label><input id="acp" maxlength="80"><button class="btn g" onclick="pick(d=>{ai=d;$('#apx').textContent='✓ Foto dipilih'})">Pilih foto</button> <span id="apx" style="font-size:13px"></span><br><br><button class="btn gold" onclick="sendAl()">Kirim ke Album</button>`)}
-async function sendAl(){if(!ai)return alert('Pilih foto dulu.');try{await api('album',{code:$('#ak').value.trim().toUpperCase(),name:$('#an').value,cap:$('#acp').value,img:ai});await refresh();closeM();alert('Terima kasih! Fotomu sudah terkirim dan akan tampil di album setelah disetujui admin.')}catch(e){alert(e.message)}}
+async function sendAl(){if(!ai)return alert('Pilih foto dulu.');try{await api('album',{code:$('#ak').value.trim().toUpperCase(),name:$('#an').value,cap:$('#acp').value,img:ai});await refresh();closeM();say('Fotomu sudah terkirim dan akan tampil di album setelah disetujui admin.','success','Terima kasih!')}catch(e){alert(e.message)}}
 
 /* ===== DETAIL / ULASAN / CHECKOUT ===== */
 const stars=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
@@ -275,7 +299,7 @@ let rs=5;
 function reviewForm(pid,inv){const p=P(pid),pre=inv||(my().filter(x=>x.pid==pid).pop()||{}).inv||'';
  openM(`<h3>Ulasan ${esc(p.n)}</h3><p style="font-size:13px">Wajib memasukkan kode invoice pembelian.</p><label>Rating</label><div class="st" style="font-size:28px" id="rst"></div><label>Kode Invoice</label><input id="ri" placeholder="KS-XXXXXX" value="${esc(pre)}"><label>Nama</label><input id="rn" maxlength="40"><label>Ulasan</label><textarea id="rt" rows="3" maxlength="300"></textarea><button class="btn gold" onclick="sendRv('${pid}')">Kirim</button>`);rs=5;drawSt()}
 function drawSt(){$('#rst').innerHTML=[1,2,3,4,5].map(n=>`<span onclick="rs=${n};drawSt()">${n<=rs?'★':'☆'}</span>`).join('')}
-async function sendRv(pid){try{await api('review',{inv:$('#ri').value.trim(),pid,s:rs,name:$('#rn').value,txt:$('#rt').value});await refresh();alert('Terima kasih, ulasan terkirim!');detail(S.cfg.prods.findIndex(p=>p.id==pid))}catch(e){alert(e.message)}}
+async function sendRv(pid){try{await api('review',{inv:$('#ri').value.trim(),pid,s:rs,name:$('#rn').value,txt:$('#rt').value});await refresh();say('Ulasanmu sudah terkirim. Terima kasih sudah berbagi pengalaman!','success','Terima kasih!');detail(S.cfg.prods.findIndex(p=>p.id==pid))}catch(e){alert(e.message)}}
 let pm=-1;
 const payOn=()=>S.cfg.pay.map((m,k)=>[m,k]).filter(([m])=>!m.off);
 const paysHTML=()=>payOn().map(([m,k])=>`<button id="pm${k}" onclick="selPay(${k})">${payIc(m)}${esc(m.n)}</button>`).join('')||'<p style="grid-column:1/-1;color:#B4233C;font-size:13px">Metode pembayaran sedang tidak tersedia. Silakan hubungi admin.</p>';
@@ -327,12 +351,12 @@ function mkRender(){const p=P(MK.pid);
 function ld(d){const i=new Image();i.onload=()=>{mk.img=i;draw()};i.src=d}
 async function unlock(){const c=$('#ac').value.trim().toUpperCase();try{const r=await api('verify',{code:c});MK={code:c,pid:r.pid};localStorage.ac=c;localStorage.acp=r.pid;mkRender()}catch(e){alert(e.message)}}
 async function keluar(){
-  if(!confirm('Setelah keluar, kode akses ini HANGUS dan tidak bisa dipakai lagi. Pastikan hasil polaroid sudah disimpan. Lanjutkan?'))return;
+  if(!await ask('Setelah keluar, kode akses ini HANGUS dan tidak bisa dipakai lagi. Pastikan hasil polaroid sudah disimpan.',{title:'Keluar dari Polaroid Maker?',ok:'Ya, keluar',no:'Batal',danger:1}))return;
   try{
     await api('logout',{code:MK.code});
     MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');
     mk.img=null;mkRender();
-    alert('Kamu sudah keluar. Kode akses tidak berlaku lagi.');
+    say('Kamu sudah keluar. Kode akses ini tidak berlaku lagi.','success','Sudah keluar');
   }catch(e){alert(e.message)}
 }
   function render(cv,k){const p=P(MK.pid),L=LY(p),{W,H,m:bx,bw,bh}=L,by=bx,g=cv.getContext('2d');cv.width=Math.round(W*k);cv.height=Math.round(H*k);g.scale(cv.width/W,cv.height/H);g.imageSmoothingQuality='high';
@@ -372,7 +396,7 @@ function notif(inv){const o=A.o.find(x=>x.inv==inv),m={pending:'sedang menunggu 
  let t=`Halo ${o.name}, pembayaran invoice ${o.inv} (${o.item}) ${m[o.st]}.`;if(o.code)t+=`\nKode akses polaroid kamu: ${o.code}`;window.open(`https://wa.me/${o.wa.replace(/^0/,'62')}?text=${encodeURIComponent(t)}`,'_blank')}
 const upBtn=(l,path,after='')=>`<button class="btn g" onclick="up(u=>{${path}=u;sv();rall();${after}admR()})">${l}</button>`;
 const AB={
-async o(){A.o=(await api('admin/orders',null,1)).orders;return A.o.map(o=>`<div class="row"><b>${o.inv}</b> · ${esc(o.name)} · ${esc(o.wa)}<br>${esc(o.item)} · ${rp(o.total)} · ${esc(o.pm)} · ${esc(o.date)}<br>Status: <select style="width:auto;padding:4px" onchange="act('${o.inv}',{st:this.value})">${ST.map(s=>`<option ${s==o.st?'selected':''}>${s}</option>`).join('')}</select> <button class="btn g" onclick="notif('${o.inv}')">Notifikasi WA</button>${P(o.pid)?.t!='inv'?`<button class="btn gold" onclick="mkCode('${o.inv}')">Buat kode akses</button> ${o.code?`<b style="color:var(--gold)">${o.code}</b>`:''}`:''}<button class="btn g" onclick="if(confirm('Hapus pesanan?'))act('${o.inv}',{del:1})">Hapus</button></div>`).join('')||'Belum ada pesanan.'},
+async o(){A.o=(await api('admin/orders',null,1)).orders;return A.o.map(o=>`<div class="row"><b>${o.inv}</b> · ${esc(o.name)} · ${esc(o.wa)}<br>${esc(o.item)} · ${rp(o.total)} · ${esc(o.pm)} · ${esc(o.date)}<br>Status: <select style="width:auto;padding:4px" onchange="act('${o.inv}',{st:this.value})">${ST.map(s=>`<option ${s==o.st?'selected':''}>${s}</option>`).join('')}</select> <button class="btn g" onclick="notif('${o.inv}')">Notifikasi WA</button>${P(o.pid)?.t!='inv'?`<button class="btn gold" onclick="mkCode('${o.inv}')">Buat kode akses</button> ${o.code?`<b style="color:var(--gold)">${o.code}</b>`:''}`:''}<button class="btn g" onclick="ask('Pesanan ${o.inv} akan dihapus permanen dan tidak bisa dikembalikan.',{title:'Hapus pesanan?',ok:'Ya, hapus',danger:1}).then(y=>y&&act('${o.inv}',{del:1}))">Hapus</button></div>`).join('')||'Belum ada pesanan.'},
 async b(){return`<p style="font-size:13px;color:var(--mut);margin-bottom:12px">Ubah nama, ikon, rekening, logo, atau foto QR. Metode yang <b>nonaktif</b> tidak tampil di halaman checkout pembeli (data tetap tersimpan).</p>`+S.cfg.pay.map((m,i)=>`<div class="row ${m.off?'off':''}"><div class="payhead"><b style="font-size:15px;display:flex;align-items:center;gap:6px">${payIc(m)}${esc(m.n)}</b><span style="display:flex;align-items:center;gap:8px"><span class="pill ${m.off?'off':'on'}">${m.off?'Nonaktif':'Aktif'}</span><input type="checkbox" class="tg" title="Aktif / nonaktif" ${m.off?'':'checked'} onchange="S.cfg.pay[${i}].off=!this.checked;sv();admR()"></span></div><label>Nama</label><input value="${esc(m.n)}" onchange="S.cfg.pay[${i}].n=this.value;sv()"><label>Ikon emoji</label><input value="${esc(m.i)}" onchange="S.cfg.pay[${i}].i=this.value;sv()"><label>Rekening / keterangan</label><input value="${esc(m.d)}" onchange="S.cfg.pay[${i}].d=this.value;sv()">${upBtn('Ganti logo ikon',`S.cfg.pay[${i}].ic`)}${upBtn('Ganti foto QR',`S.cfg.pay[${i}].img`)}${m.img?`<button class="btn g" onclick="S.cfg.pay[${i}].img='';sv();admR()">Hapus foto QR</button>`:''}</div>`).join('')+`<button class="btn gold" onclick="S.cfg.pay.push({n:'Baru',i:'💳',d:'',ic:'',img:'',off:false});sv();admR()">+ Metode</button>`},
 async p(){return S.cfg.prods.map((p,i)=>`<div class="row"><b>${esc(p.n)}</b> <small>(${p.t})</small><br><label>Nama</label><input value="${esc(p.n)}" onchange="S.cfg.prods[${i}].n=this.value;sv();rall()"><label>Harga</label><input type="number" value="${p.p}" onchange="S.cfg.prods[${i}].p=+this.value;sv();rall()"><label>Diskon %</label><input type="number" min="0" max="100" value="${p.d||0}" onchange="S.cfg.prods[${i}].d=+this.value;sv();rall()"><label>Keterangan</label><textarea rows="2" onchange="S.cfg.prods[${i}].desc=this.value;sv()">${esc(p.desc)}</textarea>${upBtn('Ganti foto produk',`S.cfg.prods[${i}].img`)}${p.t=='tpl'?upBtn('Upload frame PNG (opsional)',`S.cfg.prods[${i}].frame`):''}</div>`).join('')},
 async m(){return S.cfg.banners.map((b,i)=>upBtn(`Banner ${i+1} ${b?'✓':''}`,`S.cfg.banners[${i}]`)).join(' ')+'<p style="margin-top:10px;font-size:13px">Gunakan gambar rasio 16:9 (mis. 1280×720).</p>'},
@@ -380,7 +404,7 @@ async r(){const[rv,od]=await Promise.all([api('admin/reviews',null,1),api('admin
  return'<h3>Ulasan</h3>'+(rv.reviews.map(r=>`<div class="row">${esc(r.name)} ${stars(r.s)} (${r.inv}) ${esc(r.txt)} <button class="btn g" onclick="api('admin/review/del',{inv:'${r.inv}'},1).then(()=>{refresh();fill()})">Hapus</button></div>`).join('')||'-')
  +'<h3 style="margin-top:12px">Ticker notifikasi pembeli</h3>'+(A.o.filter(o=>OK.includes(o.st)).map(o=>`<div class="row">${esc(o.name)} – ${esc(o.item)} ${o.hide?'(disembunyikan)':''} <button class="btn g" onclick="act('${o.inv}',{hide:${o.hide?0:1}})">${o.hide?'Tampilkan':'Hapus dari ticker'}</button></div>`).join('')||'-')
  },
-async a(){const l=(await api('admin/album',null,1)).album,p=l.filter(x=>!x.ok).length;return`<h3>Album pembeli · ${p?`<span style="color:#B7791F">${p} menunggu persetujuan</span>`:'semua sudah dimoderasi'}</h3>`+(l.map(a=>`<div class="row"><img src="${esc(a.img)}" style="height:70px;vertical-align:middle;border-radius:6px"> <b>${esc(a.name)}</b> – ${esc(a.cap)} ${a.ok?'<span style="color:var(--gold)">✓ Tampil</span>':'<span style="color:#B7791F">⏳ Menunggu</span>'}<br>${a.ok?`<button class="btn g" onclick="alOk('${a.id}',0)">Sembunyikan</button>`:`<button class="btn gold" onclick="alOk('${a.id}',1)">Setujui</button>`}<button class="btn g" onclick="if(confirm('Hapus permanen?'))api('admin/album/del',{id:'${a.id}'},1).then(()=>refresh().then(fill))">Hapus</button></div>`).join('')||'Belum ada kiriman.')},
+async a(){const l=(await api('admin/album',null,1)).album,p=l.filter(x=>!x.ok).length;return`<h3>Album pembeli · ${p?`<span style="color:#B7791F">${p} menunggu persetujuan</span>`:'semua sudah dimoderasi'}</h3>`+(l.map(a=>`<div class="row"><img src="${esc(a.img)}" style="height:70px;vertical-align:middle;border-radius:6px"> <b>${esc(a.name)}</b> – ${esc(a.cap)} ${a.ok?'<span style="color:var(--gold)">✓ Tampil</span>':'<span style="color:#B7791F">⏳ Menunggu</span>'}<br>${a.ok?`<button class="btn g" onclick="alOk('${a.id}',0)">Sembunyikan</button>`:`<button class="btn gold" onclick="alOk('${a.id}',1)">Setujui</button>`}<button class="btn g" onclick="ask('Foto ini akan dihapus permanen dari album.',{title:'Hapus foto?',ok:'Ya, hapus',danger:1}).then(y=>y&&api('admin/album/del',{id:'${a.id}'},1).then(()=>refresh().then(fill)))">Hapus</button></div>`).join('')||'Belum ada kiriman.')},
 async u(){const p=S.cfg.popup;return`<label><input type="checkbox" style="width:auto" ${p.on?'checked':''} onchange="S.cfg.popup.on=this.checked?1:0;sv()"> Aktifkan popup</label><label>Judul</label><input value="${esc(p.title)}" onchange="S.cfg.popup.title=this.value;sv()"><label>Teks</label><textarea rows="3" onchange="S.cfg.popup.text=this.value;sv()">${esc(p.text)}</textarea>${upBtn('Foto popup','S.cfg.popup.img')} <button class="btn g" onclick="S.cfg.popup.img='';sv();admR()">Hapus foto</button> <button class="btn gold" onclick="showPop(1)">Preview</button>`},
 async s(){return`<label>No. WhatsApp admin (format 628xxx)</label><input value="${esc(S.cfg.wa)}" onchange="S.cfg.wa=this.value.replace(/\\D/g,'');sv()"><p style="font-size:13px;margin-top:10px">PIN admin diubah lewat Environment Variable <b>ADMIN_PIN</b> di Cloudflare Pages.</p>`}};
 
