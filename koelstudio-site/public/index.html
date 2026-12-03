@@ -5,108 +5,136 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KOELSTUDIO – Polaroid & Undangan Digital</title>
 <meta name="description" content="KOELSTUDIO: polaroid digital, polaroid custom, undangan digital dan undangan ulang tahun.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
 <style>
-:root{--bg:#11120D;--mut:#565449;--sand:#D8CFBC;--gold:#CFAE6B;--ch:250px;--u:13px}
+/* ===== Palet: utama #E0EDEE · kartu #EDEDEE · aksen tombol #72A6B7 ===== */
+:root{--bg:#E0EDEE;--card:#EDEDEE;--surface:#F7FAFA;--ink:#1E2D33;--sand:#1E2D33;--mut:#6B7F85;--line:#C6D4D7;--acc:#72A6B7;--acc-d:#3E7386;--gold:#3E7386;
+--serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+--sh:0 1px 2px rgba(30,45,51,.05),0 14px 34px -20px rgba(30,45,51,.28);--ch:250px;--u:13px}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:auto}body{overflow-x:clip}img{max-width:100%}.row,.rv{overflow-wrap:anywhere}
-body{background:var(--bg);color:var(--sand);font:16px/1.6 Georgia,'Times New Roman',serif}
+body{background:var(--bg);color:var(--ink);font:400 15.5px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 520px at 88% -12%,rgba(114,166,183,.26),transparent 60%),radial-gradient(700px 460px at -10% 35%,rgba(255,255,255,.7),transparent 60%)}
 button,input,select,textarea{font:inherit;color:inherit}
-h1,h2,h3{font-weight:400;line-height:1.15}
-.wrap{max-width:1100px;margin:auto;padding:0 20px}
-section{padding:80px 0}
-.split{font-size:clamp(24px,5vw,52px);margin-bottom:28px}
-.split .w{display:inline-block;overflow:hidden;vertical-align:top;margin-right:.25em}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;letter-spacing:.2px;color:var(--ink)}
+.wrap{max-width:1120px;margin:auto;padding:0 22px}
+section{padding:88px 0}
+section.alt{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.18));border-block:1px solid var(--line)}
+.split{font-size:clamp(30px,5vw,56px);margin-bottom:28px}
+.split .w{display:inline-block;overflow:hidden;vertical-align:top;margin-right:.24em;padding-bottom:.08em}
 .split .w span{display:inline-block}
-.tag{color:var(--gold);font:600 12px/1 system-ui;letter-spacing:.2em;text-transform:uppercase;display:block;margin-bottom:12px}
-nav{position:sticky;top:0;z-index:20;background:#11120Dee;backdrop-filter:blur(8px);border-bottom:1px solid #565449aa}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-nav b{letter-spacing:.25em;color:var(--sand)}nav b i{color:var(--gold);font-style:normal}
-nav a{color:var(--sand);text-decoration:none;font:14px system-ui;margin-left:18px;opacity:.85}nav a:hover{color:var(--gold)}
-.btn,.pays button,.sz button,.cl button,.flt button{transition:transform .2s cubic-bezier(.22,1,.36,1),filter .2s,background .25s,border-color .25s}
-.btn{background:var(--sand);color:var(--bg);border:0;padding:10px 20px;border-radius:99px;cursor:pointer;font:600 14px system-ui}
-.btn.g{background:transparent;border:1px solid var(--gold);color:var(--gold)}
-.btn.gold{background:var(--gold);color:var(--bg)}
-.btn:hover{filter:brightness(1.1);transform:translateY(-2px)}
-.btn:active,.pays button:active,.sz button:active,.cl button:active,.flt button:active{transform:scale(.95)}
-.slider{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:14px;border:1px solid var(--mut);margin:30px 0}
-.slide{position:absolute;inset:0;opacity:0;background:linear-gradient(135deg,#565449,#11120D) center/cover;display:flex;align-items:flex-end;padding:24px;font-size:clamp(14px,2vw,22px)}
+.tag{color:var(--acc-d);font:700 11.5px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.tag:before{content:"";width:28px;height:1px;background:var(--acc)}
+.lead{max-width:640px;color:var(--mut);font-size:16.5px;margin:-8px 0 4px}.lead b{color:var(--acc-d);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}.chips span{font:600 12px var(--sans);color:var(--acc-d);background:rgba(255,255,255,.65);border:1px solid var(--line);border-radius:99px;padding:6px 12px}
+nav{position:sticky;top:0;z-index:20;background:rgba(224,237,238,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:66px}
+nav b{font:700 23px/1 var(--serif);letter-spacing:.2em;color:var(--ink)}nav b i{color:var(--acc-d);font-style:normal}
+nav a{color:var(--ink);text-decoration:none;font:500 14px var(--sans);margin-left:22px;opacity:.72;transition:opacity .2s,color .2s}nav a:hover{opacity:1;color:var(--acc-d)}
+.btn,.pays button,.sz button,.cl button,.flt button{transition:transform .2s cubic-bezier(.22,1,.36,1),filter .2s,background .25s,border-color .25s,box-shadow .25s}
+.btn{background:var(--ink);color:#fff;border:0;padding:11px 22px;border-radius:99px;cursor:pointer;font:600 14px var(--sans);letter-spacing:.2px}
+.btn.g{background:rgba(255,255,255,.6);border:1px solid var(--acc);color:var(--acc-d)}
+.btn.g:hover{background:rgba(114,166,183,.14)}
+.btn.gold{background:var(--acc);color:var(--ink);box-shadow:0 8px 20px -12px rgba(62,115,134,.9)}
+.btn:hover{filter:brightness(1.05);transform:translateY(-2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn:active,.pays button:active,.sz button:active,.cl button:active,.flt button:active{transform:scale(.96)}
+.slider{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:22px;border:1px solid rgba(255,255,255,.8);box-shadow:var(--sh);margin:30px 0}
+.slide{position:absolute;inset:0;opacity:0;background:linear-gradient(135deg,#F4F9F9,#BBD6DD) center/cover;display:flex;align-items:flex-end;padding:26px;font:500 clamp(16px,2.2vw,26px) var(--serif);color:var(--ink)}
 .slide span{position:relative;z-index:3}
-.dots{position:absolute;bottom:12px;right:16px;display:flex;gap:6px;z-index:5}
-.dots i{width:8px;height:8px;border-radius:9px;background:#fff6;cursor:pointer;transition:all .4s}.dots i.on{background:var(--gold);width:22px}
-.flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
-.flt button{background:transparent;border:1px solid var(--mut);border-radius:99px;padding:6px 16px;cursor:pointer;font:13px system-ui}
-.flt button.on{border-color:var(--gold);color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:20px}
-.card{background:#1b1c15;border:1px solid var(--mut);border-radius:14px;padding:16px;cursor:pointer;position:relative}
-.card .th{height:200px;display:grid;place-items:center;background:#0c0d09;border-radius:10px;margin-bottom:12px;overflow:hidden}
+.dots{position:absolute;bottom:14px;right:18px;display:flex;gap:6px;z-index:5}
+.dots i{width:8px;height:8px;border-radius:9px;background:rgba(30,45,51,.25);cursor:pointer;transition:all .4s}.dots i.on{background:var(--acc-d);width:24px}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.flt button{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:99px;padding:7px 18px;cursor:pointer;font:600 13px var(--sans);color:var(--ink)}
+.flt button:hover{border-color:var(--acc)}
+.flt button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:22px}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.85);border-radius:20px;padding:14px 14px 18px;cursor:pointer;position:relative;box-shadow:var(--sh)}
+.card .th{height:210px;display:grid;place-items:center;background:linear-gradient(160deg,#F8FBFB,#D8E6E9);border-radius:14px;margin-bottom:14px;overflow:hidden}
 .card .th img{width:100%;height:100%;object-fit:cover}
-.card h3{font-size:17px}.card small{color:var(--gold);font:12px system-ui}
-.pr{font:600 15px system-ui;margin-top:6px}.pr s{color:var(--mut);margin-right:6px;font-weight:400}
-.badge{position:absolute;top:12px;right:12px;background:var(--gold);color:var(--bg);font:700 11px system-ui;padding:3px 9px;border-radius:99px;z-index:2}
-.pm{background:#fff;padding:6% 6% 22%;box-shadow:0 6px 18px #0008;height:150px}.pm div{width:100%;height:100%;background:linear-gradient(135deg,#8a8672,#565449)}
-.sw{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end}
-.sw figure{text-align:center;font:12px system-ui;color:var(--sand)}
-.alb{background:#16170f;border:1px solid var(--mut);border-radius:16px;padding:22px}
+.card h3{font-size:21px;margin-top:2px}.card small{color:var(--acc-d);font:700 10.5px var(--sans);letter-spacing:.14em}
+.pr{font:700 15.5px var(--sans);margin-top:8px;color:var(--ink)}.pr s{color:var(--mut);margin-right:6px;font-weight:400}
+.badge{position:absolute;top:14px;right:14px;background:var(--acc-d);color:#fff;font:700 11px var(--sans);padding:4px 10px;border-radius:99px;z-index:2;letter-spacing:.04em}
+.pm{background:#fff;padding:6% 6% 22%;box-shadow:0 12px 26px -12px rgba(30,45,51,.4);height:150px}.pm div{width:100%;height:100%;background:linear-gradient(135deg,#BCCFD4,#7F969C)}
+/* contoh warna & ukuran: polaroid dan teks di bawahnya selalu sejajar di tengah */
+.sw{display:flex;flex-wrap:wrap;gap:28px 26px;align-items:flex-end}
+.sw figure{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font:500 12.5px/1.45 var(--sans);color:var(--ink);min-width:80px}
+.sw figure .pm{margin:0;flex:none;outline:1px solid rgba(30,45,51,.08)}
+.sw figure>span{display:block;max-width:120px}
+.alb{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--sh)}
 #agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;perspective:900px}
-@media(max-width:900px){:root{--ch:210px}.grid{gap:14px}}
+@media(max-width:900px){:root{--ch:210px}.grid{gap:16px}}
 @media(max-width:700px){
 :root{--ch:185px;--u:10px}
-section{padding:48px 0}.wrap{padding:0 14px}
+section{padding:52px 0}.wrap{padding:0 14px}
 .mk{grid-template-columns:1fr!important}
-nav .wrap{flex-direction:column;height:auto;padding:8px 14px;gap:2px}
+nav .wrap{flex-direction:column;height:auto;padding:10px 14px 6px;gap:4px}
 nav .wrap>div{display:flex;overflow-x:auto;max-width:100%;white-space:nowrap;scrollbar-width:none}
 nav a{margin:0 9px;font-size:13px;padding:4px 0}
 .grid{grid-template-columns:repeat(2,1fr);gap:12px}
-.card{padding:10px}.card .th{height:130px;margin-bottom:8px}.card h3{font-size:14px}.card small{font-size:10px}.pr{font-size:13px}.card .pm{height:110px!important}
+.card{padding:10px 10px 14px;border-radius:16px}.card .th{height:130px;margin-bottom:10px}.card h3{font-size:16px}.card small{font-size:9.5px}.pr{font-size:13.5px}.card .pm{height:110px!important}
 .alb{padding:12px}#agrid{grid-template-columns:repeat(2,1fr);gap:10px}.ap figcaption{font-size:9px}.apg{gap:8px}.apg .btn{padding:8px 12px;font-size:12px}
-.md{padding:16px;border-radius:12px}.ov{padding:8px}
+.md{padding:18px;border-radius:16px}.ov{padding:8px}
 .pop{left:10px;right:10px;bottom:68px;max-width:none}.pop img{max-height:130px;object-fit:cover}
 .fab{right:10px;bottom:10px;padding:10px 14px;font-size:12px}
-.slider{margin:20px 0;border-radius:10px}.steps{gap:10px}.sw{gap:14px}
+.slider{margin:20px 0;border-radius:14px}.steps{gap:10px}.sw{gap:18px 14px}.sw figure{min-width:64px;font-size:11.5px}
 canvas{max-height:60vh}.tabs .btn{padding:6px 10px;font-size:12px}
+.lead{font-size:15px}
 }
-@media(max-width:380px){.pays{grid-template-columns:1fr}.card h3{font-size:13px}.btn{padding:9px 14px}}
+@media(max-width:380px){.pays{grid-template-columns:1fr}.card h3{font-size:15px}.btn{padding:9px 14px}}
 .cell{height:var(--ch);display:grid;place-items:center}
-.ap{position:relative;background:#fff;box-shadow:0 8px 22px #0009}
-.ap .ph{position:absolute;left:6%;right:6%;top:6%;bottom:22%;background:#8a8672 center/cover}
+.ap{position:relative;background:#fff;box-shadow:0 12px 26px -10px rgba(30,45,51,.45)}
+.ap .ph{position:absolute;left:6%;right:6%;top:6%;bottom:22%;background:#B7CBD0 center/cover}
 .ap figcaption{position:absolute;left:6%;right:6%;bottom:2%;height:17%;color:#333;font-size:11px;line-height:1.25;text-align:center;overflow:hidden;display:grid;align-content:center}
-.ap.em{background:transparent;border:2px dashed var(--mut);box-shadow:none;display:grid;place-items:center;color:var(--mut);font:12px system-ui}
-.apg{display:flex;justify-content:center;align-items:center;gap:16px;margin:18px 0 6px;font:13px system-ui}
+.ap.em{background:rgba(255,255,255,.35);border:2px dashed var(--line);box-shadow:none;display:grid;place-items:center;color:var(--mut);font:500 12px var(--sans)}
+.apg{display:flex;justify-content:center;align-items:center;gap:16px;margin:18px 0 6px;font:500 13px var(--sans);color:var(--mut)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
-.steps div{border-left:2px solid var(--gold);padding:4px 16px;background:#1b1c15;border-radius:0 10px 10px 0}
-.steps b{color:var(--gold);font:600 13px system-ui}
-.tk{background:#1b1c15;border-block:1px solid var(--mut);overflow:hidden;white-space:nowrap;font:13px system-ui;padding:9px 0}
-.tk div{display:inline-block;animation:tk 40s linear infinite}.tk span{margin:0 30px}.tk span:before{content:"✦ ";color:var(--gold)}
+.steps div{border-left:2px solid var(--acc);padding:14px 18px;background:var(--card);border-radius:0 16px 16px 0;box-shadow:var(--sh)}
+.steps b{color:var(--acc-d);font:700 12px var(--sans);letter-spacing:.14em}
+.tk{background:var(--ink);color:#E0EDEE;overflow:hidden;white-space:nowrap;font:500 13px var(--sans);padding:9px 0}
+.tk div{display:inline-block;animation:tk 40s linear infinite}.tk span{margin:0 30px}.tk span:before{content:"✦ ";color:var(--acc)}
 @keyframes tk{to{transform:translateX(-50%)}}
-.ov{position:fixed;inset:0;background:#000b;z-index:50;display:none;place-items:center;padding:16px}
+.ov{position:fixed;inset:0;background:rgba(20,35,40,.42);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:50;display:none;place-items:center;padding:16px}
 .ov.on{display:grid}
-.md{background:var(--bg);border:1px solid var(--mut);border-radius:16px;width:min(640px,100%);max-height:88vh;max-height:90dvh;overflow:auto;padding:24px;position:relative}
+.md{background:var(--surface);border:1px solid var(--line);border-radius:22px;width:min(640px,100%);max-height:88vh;max-height:90dvh;overflow:auto;padding:26px;position:relative;box-shadow:0 30px 80px -30px rgba(20,35,40,.55)}
+.md h2{font-size:30px;margin-bottom:6px}
 .md.adm{width:min(1000px,100%)}
-.x{position:absolute;top:10px;right:14px;background:none;border:0;font-size:26px;cursor:pointer;color:var(--sand)}
-input,select,textarea{background:#1b1c15;border:1px solid var(--mut);border-radius:8px;padding:9px 12px;width:100%;margin:4px 0 10px;font-size:14px}
-label{font:12px system-ui;color:var(--gold)}
+.x{position:absolute;top:10px;right:14px;background:none;border:0;font-size:26px;cursor:pointer;color:var(--ink);opacity:.6}.x:hover{opacity:1}
+input,select,textarea{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;margin:4px 0 12px;font-size:14px;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(114,166,183,.22)}
+input[type=range]{padding:0;accent-color:var(--acc);border:0;box-shadow:none;background:transparent}
+input[type=color]{padding:3px;height:40px}
+label{font:700 11.5px var(--sans);color:var(--acc-d);letter-spacing:.06em;text-transform:uppercase}
 .pays{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 12px}
-.pays button{background:#1b1c15;border:1px solid var(--mut);border-radius:10px;padding:10px;cursor:pointer;font:600 14px system-ui;text-align:left}
-.pays button.on{border-color:var(--gold);background:#2a2819}.pays button:hover{border-color:var(--gold)}.pays span{font-size:20px;margin-right:6px}
-.st{color:var(--gold);letter-spacing:2px;cursor:pointer}
-.rv{border-top:1px solid var(--mut);padding:8px 0;font-size:14px}
-.pop{position:fixed;bottom:20px;left:20px;max-width:300px;background:var(--bg);border:1px solid var(--gold);border-radius:14px;padding:16px;z-index:40;display:none}
-.pop img{width:100%;border-radius:8px;margin-bottom:8px}
+.pays button{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px;cursor:pointer;font:600 14px var(--sans);text-align:left;color:var(--ink)}
+.pays button.on{border-color:var(--acc);background:rgba(114,166,183,.14);box-shadow:inset 0 0 0 1px var(--acc)}.pays button:hover{border-color:var(--acc)}.pays span{font-size:20px;margin-right:6px}
+.st{color:#C99A2E;letter-spacing:2px;cursor:pointer}
+.rv{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.pop{position:fixed;bottom:20px;left:20px;max-width:300px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;z-index:40;display:none;box-shadow:var(--sh)}
+.pop img{width:100%;border-radius:10px;margin-bottom:8px}
 .sz{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
-.sz button.on,.cl button.on{border-color:var(--gold);background:#2a2819}
-.sz button,.cl button{background:#1b1c15;border:1px solid var(--mut);border-radius:8px;padding:6px;cursor:pointer;font:12px system-ui}
+.sz button.on,.cl button.on{border-color:var(--acc);background:rgba(114,166,183,.16);color:var(--acc-d)}
+.sz button,.cl button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px;cursor:pointer;font:600 12px var(--sans);color:var(--ink)}
 .cl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.mk{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-canvas{max-width:100%;max-height:440px;background:#0c0d09;border-radius:8px}
+.mk{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+canvas{max-width:100%;max-height:440px;background:#D8E6E9;border-radius:12px;box-shadow:var(--sh)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.row{border:1px solid var(--mut);border-radius:10px;padding:10px;margin-bottom:10px;font:13px system-ui}
-.row .btn{padding:5px 12px;font-size:12px;margin:2px}
-.fab{position:fixed;right:18px;bottom:18px;z-index:30;background:var(--gold);color:var(--bg);border:0;border-radius:99px;padding:12px 18px;font:700 13px system-ui;cursor:pointer;box-shadow:0 6px 20px #0008}
-footer{border-top:1px solid var(--mut);padding:30px 0;text-align:center;font:13px system-ui;color:var(--mut)}
+.row{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;font:14px var(--sans)}
+.row .btn{padding:6px 13px;font-size:12px;margin:2px}
+.row.off{opacity:.6}
+.tg{appearance:none;-webkit-appearance:none;width:44px!important;height:24px;border-radius:99px;background:#C3CFD2;position:relative;cursor:pointer;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;vertical-align:middle;transition:background .25s;flex:none}
+.tg:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .25s}
+.tg:checked{background:var(--acc)}.tg:checked:after{left:23px}
+.payhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.pill{font:700 11px var(--sans);padding:3px 10px;border-radius:99px;letter-spacing:.04em}
+.pill.on{background:rgba(114,166,183,.2);color:var(--acc-d)}.pill.off{background:#F1D9DC;color:#9B2C3B}
+.fab{position:fixed;right:18px;bottom:18px;z-index:30;background:var(--ink);color:#fff;border:0;border-radius:99px;padding:12px 18px;font:600 13px var(--sans);cursor:pointer;box-shadow:0 12px 28px -10px rgba(30,45,51,.6)}
+footer{border-top:1px solid var(--line);padding:32px 0;text-align:center;font:13px var(--sans);color:var(--mut)}
 </style>
 </head>
 <body>
@@ -115,7 +143,9 @@ footer{border-top:1px solid var(--mut);padding:30px 0;text-align:center;font:13p
 
 <header class="wrap" style="padding-top:50px">
   <span class="tag">Digital Polaroid Studio</span>
-  <h1 class="split" style="font-size:clamp(34px,7vw,72px)">Abadikan momen jadi polaroid cantik tanpa ribet</h1>
+  <h1 class="split" style="font-size:clamp(38px,7vw,78px)">Abadikan momen jadi polaroid cantik tanpa ribet</h1>
+  <p class="lead" id="lead">Sentuhan elegan untuk setiap momen, dengan harga yang tetap bersahabat.</p>
+  <div class="chips"><span>✦ Kualitas cetak HD</span><span>✦ Desain eksklusif</span><span>✦ Proses cepat via WhatsApp</span></div>
   <div class="slider" id="sl"></div>
 </header>
 
@@ -125,7 +155,7 @@ footer{border-top:1px solid var(--mut);padding:30px 0;text-align:center;font:13p
   <div class="grid" id="prods"></div>
 </div></section>
 
-<section style="background:#0c0d09"><div class="wrap">
+<section class="alt"><div class="wrap">
   <span class="tag">Preview</span><h2 class="split">Contoh warna dan ukuran polaroid</h2>
   <p style="margin-bottom:10px">Warna default (untuk polaroid biasa):</p><div class="sw" id="swc"></div>
   <p style="margin:30px 0 10px">Ukuran (cm):</p><div class="sw" id="sws"></div>
@@ -134,10 +164,10 @@ footer{border-top:1px solid var(--mut);padding:30px 0;text-align:center;font:13p
 <section id="album"><div class="wrap">
   <span class="tag">Album Momen</span><h2 class="split">Bagikan moment bahagiamu bersama kami di sini</h2>
   <div class="alb"><div id="agrid"></div><div class="apg"><button class="btn g" onclick="albPg(-1)">‹ Sebelumnya</button><span id="apn"></span><button class="btn g" onclick="albPg(1)">Berikutnya ›</button></div></div>
-  <p style="margin-top:16px"><button class="btn gold" onclick="albumForm()">+ Bagikan momenmu</button> <small style="font:12px system-ui;color:var(--mut)">Khusus pembeli polaroid</small></p>
+  <p style="margin-top:16px"><button class="btn gold" onclick="albumForm()">+ Bagikan momenmu</button> <small style="font:500 12px var(--sans);color:var(--mut)">Khusus pembeli polaroid</small></p>
 </div></section>
 
-<section id="panduan" style="background:#0c0d09"><div class="wrap">
+<section id="panduan" class="alt"><div class="wrap">
   <span class="tag">Panduan</span><h2 class="split">Cara beli dan cara pakai polaroid</h2>
   <div class="steps">
     <div><b>1 · PILIH</b><br>Pilih polaroid (warna default) atau polaroid custom, klik produk lalu checkout.</div>
@@ -194,18 +224,19 @@ function frame(g,W,H,th){const[,[a,b],ink,pt]=th,gr=g.createLinearGradient(0,0,W
  g.restore()}
 const TC={};
 function tplImg(p){const k=p.id+p.th;if(TC[k])return TC[k];const c=document.createElement('canvas'),L=LY(p),g=c.getContext('2d');c.width=L.W*.4;c.height=L.H*.4;g.scale(.4,.4);frame(g,L.W,L.H,TH[p.th]);const gr=g.createLinearGradient(0,0,L.W,L.H);gr.addColorStop(0,'#9a9580');gr.addColorStop(1,'#565449');g.fillStyle=gr;g.fillRect(L.m,L.m,L.bw,L.bh);return TC[k]=c.toDataURL()}
-const thumb=p=>p.img?`<img src="${esc(p.img)}">`:p.t=='tpl'?`<img src="${tplImg(p)}" style="object-fit:contain;padding:8px">`:p.t=='pol'?`<div class="pm" style="aspect-ratio:${p.w}/${p.h};height:160px"><div></div></div>`:'<span style="font-size:60px">✉️</span>';
+const thumb=p=>p.img?`<img src="${esc(p.img)}">`:p.t=='tpl'?`<img src="${tplImg(p)}" style="object-fit:contain;padding:10px">`:p.t=='pol'?`<div class="pm" style="aspect-ratio:${p.w}/${p.h};height:160px"><div></div></div>`:'<span style="font-size:60px">✉️</span>';
 
 /* ===== KATALOG ===== */
 let flt='all';
 const FL={all:'Semua',pol:'Polaroid',tpl:'Polaroid Custom',inv:'Undangan'};
 function renderProds(){$('#flt').innerHTML=Object.entries(FL).map(([k,v])=>`<button class="${k==flt?'on':''}" onclick="flt='${k}';renderProds()">${v}</button>`).join('');
  $('#prods').innerHTML=S.cfg.prods.map((p,i)=>flt=='all'||p.t==flt?`<div class="card" onclick="detail(${i})">${p.d?`<span class="badge">-${p.d}%</span>`:''}<div class="th">${thumb(p)}</div><small>${p.t=='inv'?'UNDANGAN DIGITAL':(p.t=='tpl'?'CUSTOM · ':'POLAROID · ')+p.w+'×'+p.h+' cm'}</small><h3>${esc(p.n)}</h3><div class="pr">${p.d?`<s>${rp(p.p)}</s>`:''}${rp(price(p))}</div></div>`:'').join('');
+ const mn=S.cfg.prods.map(price).filter(n=>n>0);if(mn.length)$('#lead').innerHTML=`Sentuhan elegan untuk setiap momen, dengan harga yang tetap bersahabat. Mulai <b>${rp(Math.min(...mn))}</b> saja.`;
  document.querySelectorAll('.card').forEach(c=>{if(window.Motion){Motion.animate(c,{opacity:0,y:40},{duration:0});Motion.inView(c,()=>{Motion.animate(c,{opacity:1,y:0},{duration:.7,ease:'easeOut'})});
   const A=(y,s,d)=>Motion.animate(c,{y,scale:s},{duration:d,ease:'easeOut'});c.onmouseenter=()=>A(-8,1.02,.3);c.onmouseleave=()=>A(0,1,.3);c.onpointerdown=()=>A(-2,.97,.15);c.onpointerup=()=>A(-8,1.02,.25)}})}
 function renderMisc(){
- $('#swc').innerHTML=COLORS.map(c=>`<figure><div class="pm" style="background:${c[1]};width:calc(var(--u)*7);height:calc(var(--u)*8.5);padding:6px 6px 24px;box-sizing:border-box"><div style="background:#8a8672"></div></div>${c[0]}</figure>`).join('');
- $('#sws').innerHTML=S.cfg.prods.filter(p=>p.t=='pol').map(p=>`<figure><div class="pm" style="width:calc(var(--u)*${p.w});height:calc(var(--u)*${p.h});padding:5px 5px 20px;box-sizing:border-box"><div style="background:#8a8672"></div></div>${p.n.replace('Polaroid ','')}<br>${p.w}×${p.h} · ${rp(price(p))}</figure>`).join('')}
+ $('#swc').innerHTML=COLORS.map(c=>`<figure><div class="pm" style="background:${c[1]};width:calc(var(--u)*7);height:calc(var(--u)*8.5);padding:6px 6px 24px;box-sizing:border-box"><div style="background:#B7CBD0"></div></div><span>${c[0]}</span></figure>`).join('');
+ $('#sws').innerHTML=S.cfg.prods.filter(p=>p.t=='pol').map(p=>`<figure><div class="pm" style="width:calc(var(--u)*${p.w});height:calc(var(--u)*${p.h});padding:5px 5px 20px;box-sizing:border-box"><div style="background:#B7CBD0"></div></div><span>${esc(p.n.replace('Polaroid ',''))}<br><b>${p.w}×${p.h} cm</b><br><span style="color:var(--acc-d);font-weight:700">${rp(price(p))}</span></span></figure>`).join('')}
 let tkS='';
 function renderTicker(){const t=S.ticker.map(o=>`<span>${esc(o.n)} baru saja membeli ${esc(o.item)}</span>`).join(''),el=$('#tk');if(t==tkS)return;tkS=t;if(!t){el.style.display='none';return}el.style.display='block';el.innerHTML=`<div>${t+t+t+t}</div>`}
 
@@ -235,7 +266,7 @@ async function sendAl(){if(!ai)return alert('Pilih foto dulu.');try{await api('a
 /* ===== DETAIL / ULASAN / CHECKOUT ===== */
 const stars=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
 function detail(i){const p=S.cfg.prods[i],rv=S.reviews.filter(r=>r.pid==p.id),avg=rv.length?rv.reduce((a,r)=>a+r.s,0)/rv.length:0;
- openM(`<div class="th" style="height:220px;display:grid;place-items:center;background:#0c0d09;border-radius:10px;overflow:hidden">${thumb(p)}</div>
+ openM(`<div class="th" style="height:240px;display:grid;place-items:center;background:linear-gradient(160deg,#F8FBFB,#D8E6E9);border-radius:14px;overflow:hidden">${thumb(p)}</div>
  <h2 style="margin:12px 0 4px">${esc(p.n)}</h2><div class="st">${stars(avg)} <small style="color:var(--sand)">${rv.length?avg.toFixed(1)+' ('+rv.length+')':'Belum ada ulasan'}</small></div>
  <p style="margin:10px 0">${esc(p.desc)}</p><div class="pr" style="font-size:20px">${p.d?`<s>${rp(p.p)}</s> <span class="badge" style="position:static">-${p.d}%</span> `:''}${rp(price(p))}</div>
  <p style="margin:10px 0"><button class="btn gold" onclick="checkout(${i})">Bayar & Beli Akses</button> <button class="btn g" onclick="reviewForm('${p.id}')">Tulis Ulasan</button></p>
@@ -245,16 +276,22 @@ function reviewForm(pid,inv){const p=P(pid),pre=inv||(my().filter(x=>x.pid==pid)
  openM(`<h3>Ulasan ${esc(p.n)}</h3><p style="font-size:13px">Wajib memasukkan kode invoice pembelian.</p><label>Rating</label><div class="st" style="font-size:28px" id="rst"></div><label>Kode Invoice</label><input id="ri" placeholder="KS-XXXXXX" value="${esc(pre)}"><label>Nama</label><input id="rn" maxlength="40"><label>Ulasan</label><textarea id="rt" rows="3" maxlength="300"></textarea><button class="btn gold" onclick="sendRv('${pid}')">Kirim</button>`);rs=5;drawSt()}
 function drawSt(){$('#rst').innerHTML=[1,2,3,4,5].map(n=>`<span onclick="rs=${n};drawSt()">${n<=rs?'★':'☆'}</span>`).join('')}
 async function sendRv(pid){try{await api('review',{inv:$('#ri').value.trim(),pid,s:rs,name:$('#rn').value,txt:$('#rt').value});await refresh();alert('Terima kasih, ulasan terkirim!');detail(S.cfg.prods.findIndex(p=>p.id==pid))}catch(e){alert(e.message)}}
-let pm=0;
+let pm=-1;
+const payOn=()=>S.cfg.pay.map((m,k)=>[m,k]).filter(([m])=>!m.off);
+const paysHTML=()=>payOn().map(([m,k])=>`<button id="pm${k}" onclick="selPay(${k})">${payIc(m)}${esc(m.n)}</button>`).join('')||'<p style="grid-column:1/-1;color:#B4233C;font-size:13px">Metode pembayaran sedang tidak tersedia. Silakan hubungi admin.</p>';
+// ambil ulang daftar pembayaran terbaru dari server (agar metode yang baru dinonaktifkan admin langsung hilang)
+async function syncPay(){try{const d=await api('state');if(d?.cfg?.pay)S.cfg.pay=d.cfg.pay}catch(e){}}
+function renderPays(){const el=$('#pays');if(!el)return;el.innerHTML=paysHTML();const a=payOn();if(!a.some(([,k])=>k==pm))pm=a.length?a[0][1]:-1;if(pm>=0)selPay(pm);else{$('#pinfo').innerHTML='';const b=$('#ob');if(b)b.disabled=true}}
 const payIc=m=>m.ic?`<img src="${esc(m.ic)}" style="width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:8px">`:`<span>${esc(m.i)}</span>`;
-function checkout(i){const p=S.cfg.prods[i];pm=0;
+function checkout(i){const p=S.cfg.prods[i];pm=-1;
  openM(`<h2>Checkout</h2><div class="row"><b>${esc(p.n)}</b><br>${p.d?`<s>${rp(p.p)}</s> `:''}<b>${rp(price(p))}</b></div>
  <label>Nama</label><input id="cn" maxlength="60"><label>No. WhatsApp</label><input id="cw" placeholder="08xxxxxxxxxx" inputmode="tel">
- <label>Metode pembayaran</label><div class="pays">${S.cfg.pay.map((m,k)=>`<button id="pm${k}" onclick="selPay(${k})">${payIc(m)}${esc(m.n)}</button>`).join('')}</div>
+ <label>Metode pembayaran</label><div class="pays" id="pays">${paysHTML()}</div>
  <div class="row" id="pinfo"></div><button class="btn gold" id="ob" onclick="order(${i})">Buat Invoice & Kirim via WhatsApp</button>
- <p style="font-size:12px;margin-top:10px;color:var(--mut)">Setelah transfer, kirim bukti ke WhatsApp admin.</p>`);selPay(0)}
-function selPay(k){pm=k;S.cfg.pay.forEach((_,j)=>$('#pm'+j)?.classList.toggle('on',j==k));const m=S.cfg.pay[k];if(m)$('#pinfo').innerHTML=`<b>${esc(m.n)}</b><br>${esc(m.d)}${m.img?`<br><img src="${esc(m.img)}" style="max-width:220px;margin-top:8px;border-radius:8px">`:''}`}
+ <p style="font-size:12px;margin-top:10px;color:var(--mut)">Setelah transfer, kirim bukti ke WhatsApp admin.</p>`);renderPays();syncPay().then(renderPays)}
+function selPay(k){pm=k;S.cfg.pay.forEach((_,j)=>$('#pm'+j)?.classList.toggle('on',j==k));const b=$('#ob');if(b)b.disabled=false;const m=S.cfg.pay[k];if(m)$('#pinfo').innerHTML=`<b>${esc(m.n)}</b><br>${esc(m.d)}${m.img?`<br><img src="${esc(m.img)}" style="max-width:220px;margin-top:8px;border-radius:8px">`:''}`}
 async function order(i){const p=S.cfg.prods[i],name=$('#cn').value.trim(),wa=$('#cw').value.trim();if(!name||!wa)return alert('Lengkapi nama dan WhatsApp');
+ await syncPay();if(pm<0||!S.cfg.pay[pm]||S.cfg.pay[pm].off){renderPays();return alert('Metode pembayaran yang dipilih sedang tidak tersedia. Silakan pilih metode lain.')}
  $('#ob').disabled=true;try{const o=await api('order',{name,wa,pid:p.id,pm:S.cfg.pay[pm].n}),l=my();l.push({inv:o.inv,pid:p.id});localStorage.my=JSON.stringify(l);
   const t=`*INVOICE KOELSTUDIO*\nInvoice: ${o.inv}\nNama: ${name}\nProduk: ${o.item}\nTotal: ${rp(o.total)}\nMetode: ${o.pm}\nTanggal: ${o.date}\n\nSaya sudah/akan transfer. Bukti transfer saya kirim di chat ini.`,link=`https://wa.me/${S.cfg.wa}?text=${encodeURIComponent(t)}`;
   window.open(link,'_blank');
@@ -323,7 +360,7 @@ function printImg(){exp((b,p)=>{const r=new FileReader();r.onload=()=>{const f=d
 let tab='o',A={o:[]},sT2;
 const sv=()=>{clearTimeout(sT2);const s=$('#svs');if(s)s.textContent='Menyimpan…';sT2=setTimeout(async()=>{try{await api('admin/cfg',{cfg:S.cfg},1);const s=$('#svs');if(s)s.textContent='✓ Tersimpan'}catch(e){alert(e.message)}},700)};
 const rall=()=>{renderProds();renderMisc();renderSl()};
-function adm(){if(sessionStorage.pin)return admR();openM(`<h2>Masuk Admin</h2><label>Masukkan PIN</label><input id="pin" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="PIN" onkeydown="if(event.key=='Enter')pinGo()"><button class="btn gold" onclick="pinGo()">Masuk</button><p id="pe" style="color:#e58;font-size:13px;margin-top:8px"></p>`);setTimeout(()=>$('#pin')&&$('#pin').focus(),350)}
+function adm(){if(sessionStorage.pin)return admR();openM(`<h2>Masuk Admin</h2><label>Masukkan PIN</label><input id="pin" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="PIN" onkeydown="if(event.key=='Enter')pinGo()"><button class="btn gold" onclick="pinGo()">Masuk</button><p id="pe" style="color:#B4233C;font-size:13px;margin-top:8px"></p>`);setTimeout(()=>$('#pin')&&$('#pin').focus(),350)}
 async function pinGo(){sessionStorage.pin=$('#pin').value.trim();try{await api('admin/check',null,1);admR()}catch(e){sessionStorage.removeItem('pin');$('#pe').textContent=e.message;gsap.fromTo('#md',{x:-8},{x:0,duration:.5,ease:'elastic.out(1,.3)'})}}
 function admR(){const T={o:'Pesanan',b:'Pembayaran',p:'Produk',m:'Banner',r:'Ulasan & Ticker',a:'Album',u:'Popup',s:'Pengaturan'};
  openM(`<h2>Dashboard Admin <button class="btn g" onclick="sessionStorage.removeItem('pin');closeM()">Keluar</button></h2><div class="tabs">${Object.entries(T).map(([k,v])=>`<button class="btn ${k==tab?'gold':'g'}" onclick="tab='${k}';admR()">${v}</button>`).join('')}</div><small id="svs" style="color:var(--gold)"></small><div id="ab">Memuat…</div>`,'adm');fill()}
@@ -336,14 +373,14 @@ function notif(inv){const o=A.o.find(x=>x.inv==inv),m={pending:'sedang menunggu 
 const upBtn=(l,path,after='')=>`<button class="btn g" onclick="up(u=>{${path}=u;sv();rall();${after}admR()})">${l}</button>`;
 const AB={
 async o(){A.o=(await api('admin/orders',null,1)).orders;return A.o.map(o=>`<div class="row"><b>${o.inv}</b> · ${esc(o.name)} · ${esc(o.wa)}<br>${esc(o.item)} · ${rp(o.total)} · ${esc(o.pm)} · ${esc(o.date)}<br>Status: <select style="width:auto;padding:4px" onchange="act('${o.inv}',{st:this.value})">${ST.map(s=>`<option ${s==o.st?'selected':''}>${s}</option>`).join('')}</select> <button class="btn g" onclick="notif('${o.inv}')">Notifikasi WA</button>${P(o.pid)?.t!='inv'?`<button class="btn gold" onclick="mkCode('${o.inv}')">Buat kode akses</button> ${o.code?`<b style="color:var(--gold)">${o.code}</b>`:''}`:''}<button class="btn g" onclick="if(confirm('Hapus pesanan?'))act('${o.inv}',{del:1})">Hapus</button></div>`).join('')||'Belum ada pesanan.'},
-async b(){return S.cfg.pay.map((m,i)=>`<div class="row"><label>Nama</label><input value="${esc(m.n)}" onchange="S.cfg.pay[${i}].n=this.value;sv()"><label>Ikon emoji</label><input value="${esc(m.i)}" onchange="S.cfg.pay[${i}].i=this.value;sv()"><label>Rekening / keterangan</label><input value="${esc(m.d)}" onchange="S.cfg.pay[${i}].d=this.value;sv()">${upBtn('Ganti logo ikon',`S.cfg.pay[${i}].ic`)}${upBtn('Ganti foto QR',`S.cfg.pay[${i}].img`)}<button class="btn g" onclick="S.cfg.pay.splice(${i},1);sv();admR()">Hapus</button></div>`).join('')+`<button class="btn gold" onclick="S.cfg.pay.push({n:'Baru',i:'💳',d:'',ic:'',img:''});sv();admR()">+ Metode</button>`},
+async b(){return`<p style="font-size:13px;color:var(--mut);margin-bottom:12px">Ubah nama, ikon, rekening, logo, atau foto QR. Metode yang <b>nonaktif</b> tidak tampil di halaman checkout pembeli (data tetap tersimpan).</p>`+S.cfg.pay.map((m,i)=>`<div class="row ${m.off?'off':''}"><div class="payhead"><b style="font-size:15px;display:flex;align-items:center;gap:6px">${payIc(m)}${esc(m.n)}</b><span style="display:flex;align-items:center;gap:8px"><span class="pill ${m.off?'off':'on'}">${m.off?'Nonaktif':'Aktif'}</span><input type="checkbox" class="tg" title="Aktif / nonaktif" ${m.off?'':'checked'} onchange="S.cfg.pay[${i}].off=!this.checked;sv();admR()"></span></div><label>Nama</label><input value="${esc(m.n)}" onchange="S.cfg.pay[${i}].n=this.value;sv()"><label>Ikon emoji</label><input value="${esc(m.i)}" onchange="S.cfg.pay[${i}].i=this.value;sv()"><label>Rekening / keterangan</label><input value="${esc(m.d)}" onchange="S.cfg.pay[${i}].d=this.value;sv()">${upBtn('Ganti logo ikon',`S.cfg.pay[${i}].ic`)}${upBtn('Ganti foto QR',`S.cfg.pay[${i}].img`)}${m.img?`<button class="btn g" onclick="S.cfg.pay[${i}].img='';sv();admR()">Hapus foto QR</button>`:''}</div>`).join('')+`<button class="btn gold" onclick="S.cfg.pay.push({n:'Baru',i:'💳',d:'',ic:'',img:'',off:false});sv();admR()">+ Metode</button>`},
 async p(){return S.cfg.prods.map((p,i)=>`<div class="row"><b>${esc(p.n)}</b> <small>(${p.t})</small><br><label>Nama</label><input value="${esc(p.n)}" onchange="S.cfg.prods[${i}].n=this.value;sv();rall()"><label>Harga</label><input type="number" value="${p.p}" onchange="S.cfg.prods[${i}].p=+this.value;sv();rall()"><label>Diskon %</label><input type="number" min="0" max="100" value="${p.d||0}" onchange="S.cfg.prods[${i}].d=+this.value;sv();rall()"><label>Keterangan</label><textarea rows="2" onchange="S.cfg.prods[${i}].desc=this.value;sv()">${esc(p.desc)}</textarea>${upBtn('Ganti foto produk',`S.cfg.prods[${i}].img`)}${p.t=='tpl'?upBtn('Upload frame PNG (opsional)',`S.cfg.prods[${i}].frame`):''}</div>`).join('')},
 async m(){return S.cfg.banners.map((b,i)=>upBtn(`Banner ${i+1} ${b?'✓':''}`,`S.cfg.banners[${i}]`)).join(' ')+'<p style="margin-top:10px;font-size:13px">Gunakan gambar rasio 16:9 (mis. 1280×720).</p>'},
 async r(){const[rv,od]=await Promise.all([api('admin/reviews',null,1),api('admin/orders',null,1)]);A.o=od.orders;
  return'<h3>Ulasan</h3>'+(rv.reviews.map(r=>`<div class="row">${esc(r.name)} ${stars(r.s)} (${r.inv}) ${esc(r.txt)} <button class="btn g" onclick="api('admin/review/del',{inv:'${r.inv}'},1).then(()=>{refresh();fill()})">Hapus</button></div>`).join('')||'-')
  +'<h3 style="margin-top:12px">Ticker notifikasi pembeli</h3>'+(A.o.filter(o=>OK.includes(o.st)).map(o=>`<div class="row">${esc(o.name)} – ${esc(o.item)} ${o.hide?'(disembunyikan)':''} <button class="btn g" onclick="act('${o.inv}',{hide:${o.hide?0:1}})">${o.hide?'Tampilkan':'Hapus dari ticker'}</button></div>`).join('')||'-')
  },
-async a(){const l=(await api('admin/album',null,1)).album,p=l.filter(x=>!x.ok).length;return`<h3>Album pembeli · ${p?`<span style="color:#e8b04a">${p} menunggu persetujuan</span>`:'semua sudah dimoderasi'}</h3>`+(l.map(a=>`<div class="row"><img src="${esc(a.img)}" style="height:70px;vertical-align:middle;border-radius:6px"> <b>${esc(a.name)}</b> – ${esc(a.cap)} ${a.ok?'<span style="color:var(--gold)">✓ Tampil</span>':'<span style="color:#e8b04a">⏳ Menunggu</span>'}<br>${a.ok?`<button class="btn g" onclick="alOk('${a.id}',0)">Sembunyikan</button>`:`<button class="btn gold" onclick="alOk('${a.id}',1)">Setujui</button>`}<button class="btn g" onclick="if(confirm('Hapus permanen?'))api('admin/album/del',{id:'${a.id}'},1).then(()=>refresh().then(fill))">Hapus</button></div>`).join('')||'Belum ada kiriman.')},
+async a(){const l=(await api('admin/album',null,1)).album,p=l.filter(x=>!x.ok).length;return`<h3>Album pembeli · ${p?`<span style="color:#B7791F">${p} menunggu persetujuan</span>`:'semua sudah dimoderasi'}</h3>`+(l.map(a=>`<div class="row"><img src="${esc(a.img)}" style="height:70px;vertical-align:middle;border-radius:6px"> <b>${esc(a.name)}</b> – ${esc(a.cap)} ${a.ok?'<span style="color:var(--gold)">✓ Tampil</span>':'<span style="color:#B7791F">⏳ Menunggu</span>'}<br>${a.ok?`<button class="btn g" onclick="alOk('${a.id}',0)">Sembunyikan</button>`:`<button class="btn gold" onclick="alOk('${a.id}',1)">Setujui</button>`}<button class="btn g" onclick="if(confirm('Hapus permanen?'))api('admin/album/del',{id:'${a.id}'},1).then(()=>refresh().then(fill))">Hapus</button></div>`).join('')||'Belum ada kiriman.')},
 async u(){const p=S.cfg.popup;return`<label><input type="checkbox" style="width:auto" ${p.on?'checked':''} onchange="S.cfg.popup.on=this.checked?1:0;sv()"> Aktifkan popup</label><label>Judul</label><input value="${esc(p.title)}" onchange="S.cfg.popup.title=this.value;sv()"><label>Teks</label><textarea rows="3" onchange="S.cfg.popup.text=this.value;sv()">${esc(p.text)}</textarea>${upBtn('Foto popup','S.cfg.popup.img')} <button class="btn g" onclick="S.cfg.popup.img='';sv();admR()">Hapus foto</button> <button class="btn gold" onclick="showPop(1)">Preview</button>`},
 async s(){return`<label>No. WhatsApp admin (format 628xxx)</label><input value="${esc(S.cfg.wa)}" onchange="S.cfg.wa=this.value.replace(/\\D/g,'');sv()"><p style="font-size:13px;margin-top:10px">PIN admin diubah lewat Environment Variable <b>ADMIN_PIN</b> di Cloudflare Pages.</p>`}};
 
@@ -360,7 +397,7 @@ const lenis=new Lenis({lerp:.09});lenis.on('scroll',ScrollTrigger.update);gsap.t
 document.querySelectorAll('.split').forEach(el=>{el.innerHTML=el.textContent.trim().split(/\s+/).map(w=>`<span class="w"><span>${w}</span></span>`).join('');
  const w=el.querySelectorAll('.w span'),play=()=>gsap.to(w,{yPercent:0,opacity:1,stagger:.1,duration:.8,ease:'power3.out',overwrite:true});
  gsap.set(w,{yPercent:110,opacity:0});ScrollTrigger.create({trigger:el,start:'top 88%',once:true,onEnter:play,onLeave:play})});
-(async()=>{try{await refresh(1)}catch(e){$('#prods').innerHTML=`<p style="color:#e58">Gagal memuat data server: ${esc(e.message)}. Pastikan D1 (DB) dan ADMIN_PIN sudah dipasang di Cloudflare.</p>`;return}
+(async()=>{try{await refresh(1)}catch(e){$('#prods').innerHTML=`<p style="color:#B4233C">Gagal memuat data server: ${esc(e.message)}. Pastikan D1 (DB) dan ADMIN_PIN sudah dipasang di Cloudflare.</p>`;return}
  renderSl();renderProds();renderMisc();renderAlbum();ScrollTrigger.refresh();
  if(MK.code)api('verify',{code:MK.code}).then(r=>{MK.pid=r.pid;localStorage.acp=r.pid;mkRender()}).catch(()=>{MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');mkRender()});else mkRender();
  setTimeout(()=>showPop(0),1200);setInterval(()=>refresh().catch(()=>{}),60000)})();
