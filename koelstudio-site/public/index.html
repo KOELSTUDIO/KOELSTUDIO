@@ -231,7 +231,7 @@ const TITLE={success:'Berhasil',error:'Oops…',warning:'Perhatian',info:'Info'}
 function say(t,icon,title){if(!SW)return _alert(t);const ic=icon||guessIcon(t);return SW.fire({icon:ic,title:title||TITLE[ic],text:String(t),confirmButtonText:'OK'})}
 async function ask(t,o={}){if(!SW)return _confirm(t);const r=await SW.fire({icon:o.icon||'warning',iconColor:o.danger?'#B4233C':'#72A6B7',title:o.title||'Konfirmasi',text:t,showCancelButton:true,confirmButtonText:o.ok||'Ya, lanjutkan',cancelButtonText:o.no||'Batal',confirmButtonColor:o.danger?'#9B2C3B':'#1E2D33',focusCancel:!!o.danger});return!!r.isConfirmed}
 window.alert=t=>{say(t)};
-function contact(inv){const o=inv&&(my().find(x=>x.inv==inv)||{inv});const t=inv?`Halo admin KOELSTUDIO, pesanan saya belum bisa diakses.\nInvoice: ${inv}`:'Halo admin KOELSTUDIO, saya butuh bantuan.';window.open(`https://wa.me/${S.cfg.wa}?text=${encodeURIComponent(t)}`,'_blank')}
+function contact(inv){const o=inv&&(my().find(x=>x.inv==inv)||{inv});const t=inv?`Halo admin KOELSTUDIO, pesanan saya belum bisa diakses.\nInvoice: ${inv}`:'Halo admin KOELSTUDIO, saya butuh bantuan.';window.open(`https://wa.me/6285377270536${S.cfg.wa}?text=${encodeURIComponent(t)}`,'_blank')}
 
 /* ===== DESAIN ===== */
 const COLORS=[['Classic White','#ffffff','#333'],['Cream Vintage','#F1E6CC','#5b4a2c'],['Pastel Rose','#F4C9CF','#7a3b46'],['Fresh Mint','#C8E8D6','#2f5d49'],['Midnight Gold','#14130f','#CFAE6B']];
@@ -317,7 +317,7 @@ function selPay(k){pm=k;S.cfg.pay.forEach((_,j)=>$('#pm'+j)?.classList.toggle('o
 async function order(i){const p=S.cfg.prods[i],name=$('#cn').value.trim(),wa=$('#cw').value.trim();if(!name||!wa)return alert('Lengkapi nama dan WhatsApp');
  await syncPay();if(pm<0||!S.cfg.pay[pm]||S.cfg.pay[pm].off){renderPays();return alert('Metode pembayaran yang dipilih sedang tidak tersedia. Silakan pilih metode lain.')}
  $('#ob').disabled=true;try{const o=await api('order',{name,wa,pid:p.id,pm:S.cfg.pay[pm].n}),l=my();l.push({inv:o.inv,pid:p.id});localStorage.my=JSON.stringify(l);
-  const t=`*INVOICE KOELSTUDIO*\nInvoice: ${o.inv}\nNama: ${name}\nProduk: ${o.item}\nTotal: ${rp(o.total)}\nMetode: ${o.pm}\nTanggal: ${o.date}\n\nSaya sudah/akan transfer. Bukti transfer saya kirim di chat ini.`,link=`https://wa.me/${S.cfg.wa}?text=${encodeURIComponent(t)}`;
+  const t=`*INVOICE KOELSTUDIO*\nInvoice: ${o.inv}\nNama: ${name}\nProduk: ${o.item}\nTotal: ${rp(o.total)}\nMetode: ${o.pm}\nTanggal: ${o.date}\n\nSaya sudah/akan transfer. Bukti transfer saya kirim di chat ini.`,link=`https://wa.me/6285377270536${S.cfg.wa}?text=${encodeURIComponent(t)}`;
   window.open(link,'_blank');
   openM(`<h2>Invoice dibuat</h2><p>Kode invoice: <b style="color:var(--gold);font-size:22px">${o.inv}</b></p><p style="margin:8px 0">Total ${rp(o.total)} via ${esc(o.pm)}. Kirim invoice dan bukti transfer ke WhatsApp admin. Pesanan tercatat otomatis di menu Riwayat.</p><a class="btn gold" style="display:inline-block;text-decoration:none" href="${link}" target="_blank">Kirim Invoice via WhatsApp</a> <button class="btn g" onclick="contact('${o.inv}')">Hubungi Admin</button>`)}catch(e){alert(e.message);$('#ob').disabled=false}}
 
