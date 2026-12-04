@@ -213,6 +213,7 @@ const api=async(p,b,adm)=>{const r=await fetch('/api/'+p,{method:b?'POST':'GET',
 const P=id=>S.cfg.prods.find(p=>p.id==id);
 const price=p=>Math.round(p.p*(1-(p.d||0)/100));
 const my=()=>{try{return JSON.parse(localStorage.my||'[]')}catch(e){return[]}};
+const DID=(()=>{try{let d=localStorage.did;if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.did=d}return d}catch(e){return'x'+Math.random().toString(36).slice(2)+Date.now()}})();
 function pick(cb,max=1280){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{if(!f.files[0])return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',max>1280?.95:.82))};im.src=r.result};r.readAsDataURL(f.files[0])};f.click()}
 const up=cb=>pick(d=>api('admin/upload',{data:d},1).then(r=>cb(r.url)).catch(e=>alert(e.message)));
 const openM=(h,c='')=>{const ov=$('#ov'),md=$('#md'),was=ov.classList.contains('on');md.className='md '+c;md.innerHTML='<button class="x" onclick="closeM()">×</button>'+h;ov.classList.add('on');gsap.killTweensOf([ov,md]);
@@ -286,7 +287,7 @@ function renderAlbum(dir=0){const n=S.album.length,pg=Math.max(1,Math.ceil(n/6))
 function albPg(d){const pg=Math.max(1,Math.ceil(S.album.length/6));ap=(ap+d+pg)%pg;renderAlbum(d)}
 let ai=null;
 function albumForm(){ai=null;openM(`<h2>Bagikan Momenmu</h2><p style="font-size:13px;margin:6px 0 12px">Khusus pembeli polaroid. Fotomu tampil di album setelah disetujui admin, dengan ukuran polaroid yang kamu beli.</p><label>Kode akses</label><input id="ak" value="${esc(MK.code)}"><label>Nama</label><input id="an" maxlength="40"><label>Keterangan</label><input id="acp" maxlength="80"><button class="btn g" onclick="pick(d=>{ai=d;$('#apx').textContent='✓ Foto dipilih'})">Pilih foto</button> <span id="apx" style="font-size:13px"></span><br><br><button class="btn gold" onclick="sendAl()">Kirim ke Album</button>`)}
-async function sendAl(){if(!ai)return alert('Pilih foto dulu.');try{await api('album',{code:$('#ak').value.trim().toUpperCase(),name:$('#an').value,cap:$('#acp').value,img:ai});await refresh();closeM();say('Fotomu sudah terkirim dan akan tampil di album setelah disetujui admin.','success','Terima kasih!')}catch(e){alert(e.message)}}
+async function sendAl(){if(!ai)return alert('Pilih foto dulu.');try{await api('album',{did:DID,code:$('#ak').value.trim().toUpperCase(),name:$('#an').value,cap:$('#acp').value,img:ai});await refresh();closeM();say('Fotomu sudah terkirim dan akan tampil di album setelah disetujui admin.','success','Terima kasih!')}catch(e){alert(e.message)}}
 
 /* ===== DETAIL / ULASAN / CHECKOUT ===== */
 const stars=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
@@ -345,9 +346,9 @@ let mk={img:null,col:0,fit:'auto',z:1,x:0,y:0,cap:'',font:'Georgia',size:26,it:t
 const FONTS=['Georgia','Arial','Courier New','Times New Roman','Trebuchet MS','Comic Sans MS','Brush Script MT','Impact'];
 const FR={};function fimg(u){if(!u)return null;if(!FR[u]){const i=new Image();i.onload=()=>draw();i.src=u;FR[u]=i}return FR[u].complete&&FR[u].naturalWidth?FR[u]:null}
 function mkRender(){const p=P(MK.pid);
- if(!p){$('#mkbox').innerHTML=`<div class="row" style="max-width:440px"><span class="tag">Akses terkunci</span><label>Kode akses</label><input id="ac" placeholder="AK-XXXXXX" onkeydown="if(event.key=='Enter')unlock()"><button class="btn gold" onclick="unlock()">Buka Akses</button><p style="margin:10px 0 6px">Belum punya kode? <a href="#produk" style="color:var(--gold)">Bayar & beli akses</a></p><button class="btn g" onclick="contact()">Hubungi Admin</button></div>`;return}
+ if(!p){$('#mkbox').innerHTML=`<div class="row" style="max-width:440px"><span class="tag">Akses terkunci</span><label>Kode akses</label><input id="ac" placeholder="AK-XXXXXX" onkeydown="if(event.key=='Enter')unlock()"><button class="btn gold" onclick="unlock()">Buka Akses</button> <button class="btn g" id="vc" style="display:none" onclick="showMyCode()">Lihat kode saya</button><p style="margin:10px 0 6px">Belum punya kode? <a href="#produk" style="color:var(--gold)">Bayar & beli akses</a></p><button class="btn g" onclick="contact()">Hubungi Admin</button></div>`;mcLoad();return}
  const tp=p.t=='tpl';
- $('#mkbox').innerHTML=`<div class="row"><span style="color:var(--gold)">● Akses aktif</span> · ${esc(p.n)} (${p.w}×${p.h} cm) · ukuran & desain otomatis sesuai pembelian <br><button class="btn g" onclick="contact()">Hubungi Admin</button><button class="btn g" onclick="keluar()">Keluar</button></div>
+ $('#mkbox').innerHTML=`<div class="row"><span style="color:var(--gold)">● Akses aktif</span> · ${esc(p.n)} (${p.w}×${p.h} cm) · ukuran & desain otomatis sesuai pembelian <b id="lf" style="margin-left:6px;color:var(--acc-d)"></b><br><button class="btn g" onclick="contact()">Hubungi Admin</button><button class="btn g" onclick="keluar()">Keluar</button></div>
  <div class="mk"><div style="text-align:center"><canvas id="cv"></canvas></div><div>
  ${tp?`<label>Desain</label><p style="margin-bottom:10px">${esc(TH[p.th]?.[0]||p.n)} <small style="color:var(--mut)">(warna default tidak tersedia untuk polaroid custom)</small></p>`:`<label>Warna default</label><div class="cl">${COLORS.map((c,i)=>`<button class="${i==mk.col?'on':''}" onclick="mk.col=${i};mkRender()">${c[0]}</button>`).join('')}</div>`}
  <button class="btn g" onclick="pick(d=>ld(d),4096)">+ Tambah foto</button>
@@ -361,15 +362,21 @@ function mkRender(){const p=P(MK.pid);
  <label>Kualitas simpan</label><select id="dpi"><option value="600">HD 600 DPI</option><option value="300">Standar cetak 300 DPI</option></select>
  <button class="btn gold" onclick="saveImg()">Simpan ke perangkat (HD)</button> <button class="btn g" onclick="printImg()">Cetak langsung</button> <button class="btn g" onclick="albumForm()">Bagikan ke Album</button></div></div>`;draw()}
 function ld(d){const i=new Image();i.onload=()=>{mk.img=i;draw()};i.src=d}
-async function unlock(){const c=$('#ac').value.trim().toUpperCase();try{const r=await api('verify',{code:c});MK={code:c,pid:r.pid};localStorage.ac=c;localStorage.acp=r.pid;mkRender()}catch(e){alert(e.message)}}
-async function keluar(){
-  if(!await ask('Setelah keluar, kode akses ini HANGUS dan tidak bisa dipakai lagi. Pastikan hasil polaroid sudah disimpan.',{title:'Keluar dari Polaroid Maker?',ok:'Ya, keluar',no:'Batal',danger:1}))return;
-  try{
-    await api('logout',{code:MK.code});
-    MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');
-    mk.img=null;mkRender();
-    say('Kamu sudah keluar. Kode akses ini tidak berlaku lagi.','success','Sudah keluar');
-  }catch(e){alert(e.message)}
+async function unlock(){const c=$('#ac').value.trim().toUpperCase();try{const r=await api('verify',{code:c,did:DID});MK={code:c,pid:r.pid,exp:r.left?Date.now()+r.left:0};localStorage.ac=c;localStorage.acp=r.pid;mkRender()}catch(e){alert(e.message)}}
+let MYC=[],mcT;
+async function mcLoad(){clearTimeout(mcT);const b=$('#vc');if(!b)return;const m=my();
+ try{MYC=m.length?(await api('mycode',{invs:m.map(x=>x.inv),did:DID})).codes.map(c=>({...c,until:c.left?Date.now()+c.left:0})):[]}catch(e){}
+ b.style.display=MYC.some(c=>!c.until||c.until>Date.now())?'':'none';mcT=setTimeout(mcLoad,15000)}
+function showMyCode(){const l=MYC.filter(c=>!c.until||c.until>Date.now());
+ if(!l.length)return say('Tidak ada kode aktif. Kalau waktu habis, hubungi admin.','info','Kode tidak tersedia');
+ openM(`<h2>Kode saya</h2>${l.map(c=>`<div class="row"><b>${esc(c.item)}</b> · ${esc(c.inv)}<br><b style="font-size:22px;color:var(--acc-d)">${esc(c.code)}</b><br><button class="btn gold" onclick="useCode('${esc(c.code)}')">Pakai kode ini</button></div>`).join('')}`)}
+function useCode(c){closeM();const i=$('#ac');if(i){i.value=c;unlock()}}
+setInterval(()=>{if(!MK.exp)return;const ms=MK.exp-Date.now(),e=$('#lf');
+ if(ms<=0){MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');mk.img=null;mkRender();say('Waktu akses habis. Silakan hubungi admin untuk claim pembelian pertama dan dapat akses 10 menit lagi.','warning','Waktu habis');return}
+ if(e){const s=Math.ceil(ms/1000);e.textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}},1000);
+  async function keluar(){
+  if(!await ask('Kamu keluar dari Polaroid Maker. Kode tetap berlaku dan bisa dibuka lagi lewat tombol Lihat kode saya, tapi untuk polaroid basic hitungan waktu tetap berjalan. Pastikan hasil sudah disimpan.',{title:'Keluar dari Polaroid Maker?',ok:'Ya, keluar',no:'Batal'}))return;
+  MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');mk.img=null;mkRender();
 }
   function render(cv,k){const p=P(MK.pid),L=LY(p),{W,H,m:bx,bw,bh}=L,by=bx,g=cv.getContext('2d');cv.width=Math.round(W*k);cv.height=Math.round(H*k);g.scale(cv.width/W,cv.height/H);g.imageSmoothingQuality='high';
  let ink;if(p.t=='tpl'){frame(g,W,H,TH[p.th]);ink=TH[p.th][2]}else{const c=COLORS[mk.col];g.fillStyle=c[1];g.fillRect(0,0,W,H);ink=c[2]}
@@ -408,7 +415,7 @@ function notif(inv){const o=A.o.find(x=>x.inv==inv),m={pending:'sedang menunggu 
  let t=`Halo ${o.name}, pembayaran invoice ${o.inv} (${o.item}) ${m[o.st]}.`;if(o.code)t+=`\nKode akses polaroid kamu: ${o.code}`;window.open(`https://wa.me/${o.wa.replace(/^0/,'62')}?text=${encodeURIComponent(t)}`,'_blank')}
 const upBtn=(l,path,after='')=>`<button class="btn g" onclick="up(u=>{${path}=u;sv();rall();${after}admR()})">${l}</button>`;
 const AB={
-async o(){A.o=(await api('admin/orders',null,1)).orders;return A.o.map(o=>`<div class="row"><b>${o.inv}</b> · ${esc(o.name)} · ${esc(o.wa)}<br>${esc(o.item)} · ${rp(o.total)} · ${esc(o.pm)} · ${esc(o.date)}<br>Status: <select style="width:auto;padding:4px" onchange="act('${o.inv}',{st:this.value})">${ST.map(s=>`<option ${s==o.st?'selected':''}>${s}</option>`).join('')}</select> <button class="btn g" onclick="notif('${o.inv}')">Notifikasi WA</button>${P(o.pid)?.t!='inv'?`<button class="btn gold" onclick="mkCode('${o.inv}')">Buat kode akses</button> ${o.code?`<b style="color:var(--gold)">${o.code}</b>`:''}`:''}<button class="btn g" onclick="ask('Pesanan ${o.inv} akan dihapus permanen dan tidak bisa dikembalikan.',{title:'Hapus pesanan?',ok:'Ya, hapus',danger:1}).then(y=>y&&act('${o.inv}',{del:1}))">Hapus</button></div>`).join('')||'Belum ada pesanan.'},
+async o(){A.o=(await api('admin/orders',null,1)).orders;return A.o.map(o=>`<div class="row"><b>${o.inv}</b> · ${esc(o.name)} · ${esc(o.wa)}<br>${esc(o.item)} · ${rp(o.total)} · ${esc(o.pm)} · ${esc(o.date)}<br>Status: <select style="width:auto;padding:4px" onchange="act('${o.inv}',{st:this.value})">${ST.map(s=>`<option ${s==o.st?'selected':''}>${s}</option>`).join('')}</select> <button class="btn g" onclick="notif('${o.inv}')">Notifikasi WA</button>${P(o.pid)?.t!='inv'?`<button class="btn gold" onclick="mkCode('${o.inv}')">Buat kode akses</button> ${o.code?`<b style="color:var(--gold)">${o.code}</b>`:''}`:''}${o.code&&P(o.pid)?.t=='pol'?`<button class="btn g" onclick="act('${o.inv}',{claim:1})">Claim +10 menit</button>`:''}${o.dev?`<button class="btn g" onclick="act('${o.inv}',{resetdev:1})">Reset perangkat</button>`:''}${o.exp?`<br><small>${o.exp>Date.now()?'Aktif sampai '+new Date(o.exp).toLocaleTimeString('id-ID'):'Waktu habis'}${o.claims?' · sudah claim':''}${o.dev?' · terkunci 1 perangkat':''}</small>`:''}<button class="btn g" onclick="ask('Pesanan ${o.inv}<button class="btn g" onclick="ask('Pesanan ${o.inv} akan dihapus permanen dan tidak bisa dikembalikan.',{title:'Hapus pesanan?',ok:'Ya, hapus',danger:1}).then(y=>y&&act('${o.inv}',{del:1}))">Hapus</button></div>`).join('')||'Belum ada pesanan.'},
 async b(){return`<p style="font-size:13px;color:var(--mut);margin-bottom:12px">Ubah nama, ikon, rekening, logo, atau foto QR. Metode yang <b>nonaktif</b> tidak tampil di halaman checkout pembeli (data tetap tersimpan).</p>`+S.cfg.pay.map((m,i)=>`<div class="row ${m.off?'off':''}"><div class="payhead"><b style="font-size:15px;display:flex;align-items:center;gap:6px">${payIc(m)}${esc(m.n)}</b><span style="display:flex;align-items:center;gap:8px"><span class="pill ${m.off?'off':'on'}">${m.off?'Nonaktif':'Aktif'}</span><input type="checkbox" class="tg" title="Aktif / nonaktif" ${m.off?'':'checked'} onchange="S.cfg.pay[${i}].off=!this.checked;sv();admR()"></span></div><label>Nama</label><input value="${esc(m.n)}" onchange="S.cfg.pay[${i}].n=this.value;sv()"><label>Ikon emoji</label><input value="${esc(m.i)}" onchange="S.cfg.pay[${i}].i=this.value;sv()"><label>Rekening / keterangan</label><input value="${esc(m.d)}" onchange="S.cfg.pay[${i}].d=this.value;sv()"><label>String QRIS (opsional, nominal otomatis)</label><textarea rows="3" onchange="S.cfg.pay[${i}].qris=this.value.trim();sv()">${esc(m.qris||'')}</textarea>${upBtn('Ganti logo ikon',`S.cfg.pay[${i}].ic`)}${upBtn('Ganti foto QR',`S.cfg.pay[${i}].img`)}${m.img?`<button class="btn g" onclick="S.cfg.pay[${i}].img='';sv();admR()">Hapus foto QR</button>`:''}</div>`).join('')+`<button class="btn gold" onclick="S.cfg.pay.push({n:'Baru',i:'💳',d:'',ic:'',img:'',off:false});sv();admR()">+ Metode</button>`},
 async p(){return S.cfg.prods.map((p,i)=>`<div class="row"><b>${esc(p.n)}</b> <small>(${p.t})</small><br><label>Nama</label><input value="${esc(p.n)}" onchange="S.cfg.prods[${i}].n=this.value;sv();rall()"><label>Harga</label><input type="number" value="${p.p}" onchange="S.cfg.prods[${i}].p=+this.value;sv();rall()"><label>Diskon %</label><input type="number" min="0" max="100" value="${p.d||0}" onchange="S.cfg.prods[${i}].d=+this.value;sv();rall()"><label>Keterangan</label><textarea rows="2" onchange="S.cfg.prods[${i}].desc=this.value;sv()">${esc(p.desc)}</textarea>${upBtn('Ganti foto produk',`S.cfg.prods[${i}].img`)}${p.t=='tpl'?upBtn('Upload frame PNG (opsional)',`S.cfg.prods[${i}].frame`):''}</div>`).join('')},
 async m(){return S.cfg.banners.map((b,i)=>upBtn(`Banner ${i+1} ${b?'✓':''}`,`S.cfg.banners[${i}]`)).join(' ')+'<p style="margin-top:10px;font-size:13px">Gunakan gambar rasio 16:9 (mis. 1280×720).</p>'},
@@ -435,7 +442,7 @@ document.querySelectorAll('.split').forEach(el=>{el.innerHTML=el.textContent.tri
  gsap.set(w,{yPercent:110,opacity:0});ScrollTrigger.create({trigger:el,start:'top 88%',once:true,onEnter:play,onLeave:play})});
 (async()=>{try{await refresh(1)}catch(e){$('#prods').innerHTML=`<p style="color:#B4233C">Gagal memuat data server: ${esc(e.message)}. Pastikan D1 (DB) dan ADMIN_PIN sudah dipasang di Cloudflare.</p>`;return}
  renderSl();renderProds();renderMisc();renderAlbum();ScrollTrigger.refresh();
- if(MK.code)api('verify',{code:MK.code}).then(r=>{MK.pid=r.pid;localStorage.acp=r.pid;mkRender()}).catch(()=>{MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');mkRender()});else mkRender();
+ if(MK.code)api('verify',{code:MK.code,did:DID}).then(r=>{MK.pid=r.pid;MK.exp=r.left?Date.now()+r.left:0;localStorage.acp=r.pid;mkRender()}).catch(e=>{say(e.message,'warning','Akses ditutup');MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');mkRender()});else mkRender();
  setTimeout(()=>showPop(0),1200);setInterval(()=>refresh().catch(()=>{}),60000)})();
 </script>
 </body>
