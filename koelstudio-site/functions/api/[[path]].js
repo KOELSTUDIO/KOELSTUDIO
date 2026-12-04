@@ -11,13 +11,29 @@ CREATE TABLE IF NOT EXISTS album (id TEXT PRIMARY KEY, name TEXT, cap TEXT, img 
 CREATE TABLE IF NOT EXISTS img (id TEXT PRIMARY KEY, ct TEXT, b64 TEXT);
 CREATE TABLE IF NOT EXISTS rl (k TEXT, ts INTEGER);
 CREATE INDEX IF NOT EXISTS rl_k ON rl(k, ts);`).then(()=>env.DB.exec("ALTER TABLE album ADD COLUMN ok INTEGER DEFAULT 1").catch(()=>{}))
-.then(()=>env.DB.exec("ALTER TABLE orders ADD COLUMN revoked INTEGER DEFAULT 0").catch(()=>{})).catch(e=>{ready=null;throw e}));
+.then(()=>env.DB.exec("ALTER TABLE orders ADD COLUMN revoked INTEGER DEFAULT 0").catch(()=>{}))
+.then(()=>env.DB.exec("ALTER TABLE orders ADD COLUMN dev TEXT DEFAULT ''").catch(()=>{}))
+.then(()=>env.DB.exec("ALTER TABLE orders ADD COLUMN exp INTEGER DEFAULT 0").catch(()=>{}))
+.then(()=>env.DB.exec("ALTER TABLE orders ADD COLUMN claims INTEGER DEFAULT 0").catch(()=>{}))
+.catch(e=>{ready=null;throw e}));
 const mac=async(env,x)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(env.ADMIN_PIN||'k')),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(x))).slice(0,6),b=>b.toString(16).padStart(2,'0')).join('')};
 const TM='Terlalu banyak permintaan. Coba lagi beberapa saat.';
 const cnt=async(env,k,sec)=>(await env.DB.prepare('SELECT COUNT(*) c FROM rl WHERE k=? AND ts>?').bind(k,Date.now()-sec*1000).first()).c;
 const hit=(env,k)=>env.DB.prepare('INSERT INTO rl(k,ts) VALUES(?,?)').bind(k,Date.now()).run();
 const lim=async(env,k,max,sec)=>{if(await cnt(env,k,sec)>=max)return true;await hit(env,k);return false};
 const cut=(s,n)=>String(s||'').trim().slice(0,n);
+const MIN=6e4;
+const gate=async(R,c,code,did)=>{
+ const o=await R("SELECT inv,pid,st,dev,exp,claims FROM orders WHERE code=? AND code!='' AND revoked=0",cut(code,20).toUpperCase()).first(),d=cut(did,40);
+ if(!o)return{e:'Kode akses tidak valid.',s:404};
+ if(!OK.includes(o.st))return{e:'Pembayaran belum dikonfirmasi admin. Tekan Hubungi Admin.',s:403};
+ if(d.length<10)return{e:'Perangkat tidak dikenali. Muat ulang halaman.',s:400};
+ if(o.dev&&o.dev!=d)return{e:'Kode ini sudah terkunci di perangkat pembeli lain. Hubungi admin bila kamu ganti perangkat.',s:403};
+ const pr=c.prods.find(x=>x.id==o.pid)||{},tpl=pr.t=='tpl';let exp=o.exp||0;
+ if(!tpl){if(!exp)exp=Date.now()+30*MIN;
+  if(Date.now()>exp)return{e:o.claims?'Akses sudah berakhir dan kode tidak dapat dipakai lagi.':'Waktu akses 30 menit sudah habis. Silakan hubungi admin untuk claim pembelian pertama dan dapat akses 10 menit lagi.',s:403}}
+ await R('UPDATE orders SET dev=?,exp=? WHERE inv=?',d,tpl?0:exp,o.inv).run();
+ return{o,pid:o.pid,left:tpl?0:exp-Date.now()}};
 
 export async function onRequest({request:q,env}){
  const url=new URL(q.url),p=url.pathname.replace(/^\/api\//,'').replace(/\/$/,'').split('/'),key=p.join('/'),m=q.method,DB=env.DB;
@@ -42,15 +58,17 @@ export async function onRequest({request:q,env}){
    return J({inv,total,item:pr.n,pm:pm.n,date})}
   if(key=='mine'){if(await lim(env,'m:'+ip,30,60))return E(TM,429);const l=(Array.isArray(B.invs)?B.invs:[]).slice(0,30).map(x=>String(x).toUpperCase());if(!l.length)return J({orders:[]});
    const r=await R(`SELECT inv,pid,item,total,pm,st,date,(code!='') AS hc FROM orders WHERE inv IN (${l.map(()=>'?').join(',')}) ORDER BY ts DESC`,...l).all();return J({orders:r.results})}
-  if(key=='verify'){if(await lim(env,'v:'+ip,10,60))return E(TM,429);const o=await R("SELECT inv,pid,st FROM orders WHERE code=? AND code!='' AND revoked=0",cut(B.code,20).toUpperCase()).first();
-   if(!o)return E('Kode akses tidak valid.',404);if(!OK.includes(o.st))return E('Pembayaran belum dikonfirmasi admin. Tekan Hubungi Admin.',403);return J({ok:1,pid:o.pid})}
+  if(key=='verify'){if(await lim(env,'v:'+ip,10,60))return E(TM,429);const g=await gate(R,await getCfg(),B.code,B.did);if(g.e)return E(g.e,g.s);return J({ok:1,pid:g.pid,left:g.left})}
+if(key=='mycode'){if(await lim(env,'mc:'+ip,30,60))return E(TM,429);const l=(Array.isArray(B.invs)?B.invs:[]).slice(0,30).map(x=>String(x).toUpperCase()),d=cut(B.did,40);if(!l.length)return J({codes:[]});const c=await getCfg();
+ const r=await R(`SELECT inv,pid,item,code,dev,exp FROM orders WHERE inv IN (${l.map(()=>'?').join(',')}) AND st IN ('berhasil','selesai') AND code!='' AND revoked=0`,...l).all();
+ return J({codes:r.results.filter(o=>(!o.dev||o.dev==d)&&((c.prods.find(x=>x.id==o.pid)||{}).t=='tpl'||!o.exp||Date.now()<=o.exp)).map(o=>({inv:o.inv,item:o.item,code:o.code,left:o.exp?o.exp-Date.now():0}))})}
   if(key=='logout'){if(await lim(env,'l:'+ip,10,60))return E(TM,429);const c=cut(B.code,20).toUpperCase();if(!c)return E('Kode tidak valid');await R("UPDATE orders SET revoked=1 WHERE code=? AND code!=''",c).run();return J({ok:1})}
   if(key=='review'){if(await lim(env,'r:'+ip,5,600))return E(TM,429);const o=await R('SELECT pid,st,name FROM orders WHERE inv=?',cut(B.inv,20).toUpperCase()).first(),s=Math.min(5,Math.max(1,+B.s||5));
    if(!o)return E('Kode invoice tidak ditemukan.');if(o.pid!=B.pid)return E('Invoice ini untuk produk lain.');if(!OK.includes(o.st))return E('Pembayaran invoice ini belum dikonfirmasi admin (status: '+o.st+').');
    const inv=cut(B.inv,20).toUpperCase();if(await R('SELECT 1 FROM reviews WHERE inv=?',inv).first())return E('Invoice ini sudah dipakai untuk ulasan.');
    await R('INSERT INTO reviews(inv,pid,s,name,txt,ts) VALUES(?,?,?,?,?,?)',inv,o.pid,s,cut(B.name,40)||o.name,cut(B.txt,300)||'-',Date.now()).run();return J({ok:1})}
-  if(key=='album'){if(await lim(env,'a:'+ip,6,600))return E(TM,429);const o=await R("SELECT inv,pid,st FROM orders WHERE code=? AND code!=''AND revoked=0",cut(B.code,20).toUpperCase()).first();
-   if(!o||!OK.includes(o.st))return E('Kode akses tidak valid / belum aktif.',403);
+  if(key=='album'){if(await lim(env,'a:'+ip,6,600))return E(TM,429);const g=await gate(R,await getCfg(),B.code,B.did);if(g.e)return E(g.e,g.s);const o=g.o;
+
    const pr=(await getCfg()).prods.find(x=>x.id==o.pid);if(!pr)return E('Produk tidak ditemukan');
    const oh=await mac(env,o.inv),cnt=await R("SELECT COUNT(*) c FROM album WHERE id LIKE ?",oh+'-%').first();if(cnt.c>=5)return E('Batas 5 foto per pembelian.');
    const img=await saveImg(B.img);await R('INSERT INTO album(id,name,cap,img,w,h,pid,ts,ok) VALUES(?,?,?,?,?,?,?,?,0)',oh+'-'+rid(5),cut(B.name,40)||'Pelanggan',cut(B.cap,80),img,pr.w||8.8,pr.h||10.7,pr.id,Date.now()).run();return J({ok:1})}
@@ -64,6 +82,8 @@ export async function onRequest({request:q,env}){
    if(B.del){await R('DELETE FROM orders WHERE inv=?',B.inv).run();return J({ok:1})}
    if(B.st){if(!ST.includes(B.st))return E('Status salah');await R('UPDATE orders SET st=? WHERE inv=?',B.st,B.inv).run()}
    if(B.hide!==undefined)await R('UPDATE orders SET hide=? WHERE inv=?',B.hide?1:0,B.inv).run();
+   if(B.resetdev)await R("UPDATE orders SET dev='' WHERE inv=?",B.inv).run();
+   if(B.claim){const pr=(await getCfg()).prods.find(x=>x.id==o.pid);if(!pr||pr.t=='tpl')return E('Claim hanya untuk polaroid basic');if(!o.code)return E('Buat kode akses dulu');if(o.claims>=1)return E('Claim 10 menit sudah pernah diberikan');if(!o.exp||Date.now()<=o.exp)return E('Akses masih aktif atau belum dipakai. Claim hanya setelah waktu habis.');await R('UPDATE orders SET exp=?,claims=1 WHERE inv=?',Date.now()+10*MIN,B.inv).run()}
    let code=o.code;if(B.code){const pr=(await getCfg()).prods.find(x=>x.id==o.pid);if(pr&&pr.t=='inv')return E('Produk undangan tidak memakai kode akses');
     if(!OK.includes(B.st||o.st))return E('Ubah status ke berhasil/selesai dulu');if(!code||o.revoked){code='AK-'+rid(6);await R('UPDATE orders SET code=?,revoked=0 WHERE inv=?',code,B.inv).run()}}
    return J({ok:1,code})}
