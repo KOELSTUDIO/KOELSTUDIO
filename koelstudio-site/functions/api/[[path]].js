@@ -30,8 +30,8 @@ const gate=async(R,c,code,did)=>{
  if(d.length<10)return{e:'Perangkat tidak dikenali. Muat ulang halaman.',s:400};
  if(o.dev&&o.dev!=d)return{e:'Kode ini sudah terkunci di perangkat pembeli lain. Hubungi admin bila kamu ganti perangkat.',s:403};
  const pr=c.prods.find(x=>x.id==o.pid)||{},tpl=pr.t=='tpl';let exp=o.exp||0;
- if(!tpl){if(!exp)exp=Date.now()+30*MIN;
-  if(Date.now()>exp)return{e:o.claims?'Akses sudah berakhir dan kode tidak dapat dipakai lagi.':'Waktu akses 30 menit sudah habis. Silakan hubungi admin untuk claim pembelian pertama dan dapat akses 10 menit lagi.',s:403}}
+ if(!tpl){if(!exp)exp=Date.now()+10*MIN;
+  if(Date.now()>exp)return{e:o.claims?'Akses sudah berakhir dan kode tidak dapat dipakai lagi.':'Waktu akses 10 menit sudah habis. Silakan hubungi admin untuk claim pembelian pertama dan dapat akses 5 menit lagi.',s:403}}
  await R('UPDATE orders SET dev=?,exp=? WHERE inv=?',d,tpl?0:exp,o.inv).run();
  return{o,pid:o.pid,left:tpl?0:exp-Date.now()}};
 
@@ -83,7 +83,7 @@ if(key=='mycode'){if(await lim(env,'mc:'+ip,30,60))return E(TM,429);const l=(Arr
    if(B.st){if(!ST.includes(B.st))return E('Status salah');await R('UPDATE orders SET st=? WHERE inv=?',B.st,B.inv).run()}
    if(B.hide!==undefined)await R('UPDATE orders SET hide=? WHERE inv=?',B.hide?1:0,B.inv).run();
    if(B.resetdev)await R("UPDATE orders SET dev='' WHERE inv=?",B.inv).run();
-   if(B.claim){const pr=(await getCfg()).prods.find(x=>x.id==o.pid);if(!pr||pr.t=='tpl')return E('Claim hanya untuk polaroid basic');if(!o.code)return E('Buat kode akses dulu');if(o.claims>=1)return E('Claim 10 menit sudah pernah diberikan');if(!o.exp||Date.now()<=o.exp)return E('Akses masih aktif atau belum dipakai. Claim hanya setelah waktu habis.');await R('UPDATE orders SET exp=?,claims=1 WHERE inv=?',Date.now()+10*MIN,B.inv).run()}
+   if(B.claim){const pr=(await getCfg()).prods.find(x=>x.id==o.pid);if(!pr||pr.t=='tpl')return E('Claim hanya untuk polaroid basic');if(!o.code)return E('Buat kode akses dulu');if(o.claims>=1)return E('Claim 5 menit sudah pernah diberikan');if(!o.exp||Date.now()<=o.exp)return E('Akses masih aktif atau belum dipakai. Claim hanya setelah waktu habis.');await R('UPDATE orders SET exp=?,claims=1 WHERE inv=?',Date.now()+5*MIN,B.inv).run()}
    let code=o.code;if(B.code){const pr=(await getCfg()).prods.find(x=>x.id==o.pid);if(pr&&pr.t=='inv')return E('Produk undangan tidak memakai kode akses');
     if(!OK.includes(B.st||o.st))return E('Ubah status ke berhasil/selesai dulu');if(!code||o.revoked){code='AK-'+rid(6);await R('UPDATE orders SET code=?,revoked=0 WHERE inv=?',code,B.inv).run()}}
    return J({ok:1,code})}
