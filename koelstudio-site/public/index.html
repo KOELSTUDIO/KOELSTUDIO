@@ -66,7 +66,7 @@ nav a{color:var(--ink);text-decoration:none;font:500 14px var(--sans);margin-lef
 .flt button{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:99px;padding:7px 18px;cursor:pointer;font:600 13px var(--sans);color:var(--ink)}
 .flt button:hover{border-color:var(--acc)}
 .flt button.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:22px}.grid>*{min-width:0}.card small{display:block;overflow-wrap:anywhere}
 .card{background:var(--card);border:1px solid rgba(255,255,255,.85);border-radius:20px;padding:14px 14px 18px;cursor:pointer;position:relative;box-shadow:var(--sh)}
 .card .th{height:210px;display:grid;place-items:center;background:linear-gradient(160deg,#F8FBFB,#D8E6E9);border-radius:14px;margin-bottom:14px;overflow:hidden}
 .card .th img{width:100%;height:100%;object-fit:cover}
@@ -89,7 +89,7 @@ section{padding:52px 0}.wrap{padding:0 14px}
 nav .wrap{flex-direction:column;height:auto;padding:10px 14px 6px;gap:4px}
 nav .wrap>div{display:flex;overflow-x:auto;max-width:100%;white-space:nowrap;scrollbar-width:none}
 nav a{margin:0 9px;font-size:13px;padding:4px 0}
-.grid{grid-template-columns:repeat(2,1fr);gap:12px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .card{padding:10px 10px 14px;border-radius:16px}.card .th{height:130px;margin-bottom:10px}.card h3{font-size:16px}.card small{font-size:9.5px}.pr{font-size:13.5px}.card .pm{height:110px!important}
 .alb{padding:12px}#agrid{grid-template-columns:repeat(2,1fr);gap:10px}.ap figcaption{font-size:9px}.apg{gap:8px}.apg .btn{padding:8px 12px;font-size:12px}
 .md{padding:18px;border-radius:16px}.ov{padding:8px}
@@ -276,7 +276,7 @@ function renderProds(){$('#flt').innerHTML=Object.entries(FL).map(([k,v])=>`<but
  $('#prods').innerHTML=S.cfg.prods.map((p,i)=>flt=='all'||p.t==flt?`<div class="card" onclick="detail(${i})">${p.d?`<span class="badge">-${p.d}%</span>`:''}<div class="th">${thumb(p)}</div><small>${p.t=='inv'?'UNDANGAN DIGITAL':(p.t=='tpl'?'CUSTOM · ':'POLAROID · ')+p.w+'×'+p.h+' cm'}</small><h3>${esc(p.n)}</h3><div class="pr">${p.d?`<s>${rp(p.p)}</s>`:''}${rp(price(p))}</div></div>`:'').join('');
  const mn=S.cfg.prods.map(price).filter(n=>n>0);if(mn.length)$('#lead').innerHTML=`Sentuhan elegan untuk setiap momen, dengan harga yang tetap bersahabat. Mulai <b>${rp(Math.min(...mn))}</b> saja.`;
  document.querySelectorAll('.card').forEach(c=>{if(window.Motion){Motion.animate(c,{opacity:0,y:40},{duration:0});Motion.inView(c,()=>{Motion.animate(c,{opacity:1,y:0},{duration:.7,ease:'easeOut'})});
-  const A=(y,s,d)=>Motion.animate(c,{y,scale:s},{duration:d,ease:'easeOut'});c.onmouseenter=()=>A(-8,1.02,.3);c.onmouseleave=()=>A(0,1,.3);c.onpointerdown=()=>A(-2,.97,.15);c.onpointerup=()=>A(-8,1.02,.25)}})}
+  const A=(y,s,d)=>Motion.animate(c,{y,scale:s},{duration:d,ease:'easeOut'});if(matchMedia('(hover:hover)').matches){c.onmouseenter=()=>A(-8,1.02,.3);c.onmouseleave=()=>A(0,1,.3);c.onpointerdown=()=>A(-2,.97,.15);c.onpointerup=()=>A(-8,1.02,.25)}else{c.onpointerdown=()=>A(0,.97,.12);c.onpointerup=c.onpointercancel=c.onpointerleave=()=>A(0,1,.2)}}})}
 function renderMisc(){
  $('#swc').innerHTML=COLORS.map(c=>`<figure><div class="pm" style="background:${c[1]};width:calc(var(--u)*7);height:calc(var(--u)*8.5);padding:6px 6px 24px;box-sizing:border-box"><div style="background:#B7CBD0"></div></div><span>${c[0]}</span></figure>`).join('');
  $('#sws').innerHTML=S.cfg.prods.filter(p=>p.t=='pol').map(p=>`<figure><div class="pm" style="width:calc(var(--u)*${p.w});height:calc(var(--u)*${p.h});padding:5px 5px 20px;box-sizing:border-box"><div style="background:#B7CBD0"></div></div><span>${esc(p.n.replace('Polaroid ',''))}<br><b>${p.w}×${p.h} cm</b><br><span style="color:var(--acc-d);font-weight:700">${rp(price(p))}</span></span></figure>`).join('')}
