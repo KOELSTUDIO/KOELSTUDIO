@@ -74,29 +74,12 @@ const axClear=a=>{a.code='';a.pid='';a.exp=0;try{localStorage.removeItem(a.k+'c'
 const axHead=a=>`<div class="row"><span style="color:var(--gold)">● Akses aktif</span> · ${esc(P(a.pid)?.n)} <b id="lf${a.k}" style="margin-left:6px;color:var(--acc-d)"></b><br><button class="btn g" onclick="contact()">Hubungi Admin</button><button class="btn g" onclick="axOut('${a.k}')">Keluar</button></div>`;
 function axR(a){if(!$(a.box))return;if(P(a.pid)?.t!=a.t){axLock(a);return}a.k=='pb'?pbR():cvR()}
 function axLock(a){$(a.box).innerHTML=`<div class="row" style="max-width:440px"><span class="tag">Akses terkunci</span><label>Kode akses ${a.nm}</label><input id="ax${a.k}" placeholder="Masukkan kode akses" onkeydown="if(event.key=='Enter')axGo('${a.k}')"><button class="btn gold" onclick="axGo('${a.k}')">Buka Akses</button> <button class="btn g" onclick="axMy('${a.k}')">Lihat kode saya</button><p style="margin:10px 0 6px">Belum punya kode? <a href="#produk" style="color:var(--gold)" onclick="flt='${a.t}';renderProds()">Bayar & beli akses</a></p><button class="btn g" onclick="contact()">Hubungi Admin</button></div>`}
-/* kode salah tempat: mis. kode polaroid / photobooth dimasukkan di maker lain */
+/* kode salah tempat: server yang memeriksa jenis kode (want) sebelum timer & kunci perangkat berjalan */
 const TNM={pol:'polaroid',tpl:'polaroid',pb:'Photobooth',cv:'CV',inv:'undangan'};
 const axWrong=(t,nm)=>say('Kode akses '+(TNM[t]||'ini')+' tidak dapat digunakan di '+nm+'.','warning','Kode tidak cocok');
-// catatan jenis kode di perangkat ini (tetap tersimpan walau waktu akses sudah habis)
-const KT=()=>{try{return JSON.parse(localStorage.kt||'{}')}catch(e){return{}}};
-const ktSet=(c,pid)=>{const t=P(pid)?.t;c=String(c||'').toUpperCase();if(!c||!t)return;try{const m=KT();if(m[c]!=t){m[c]=t;localStorage.kt=JSON.stringify(m)}}catch(e){}};
-// cek jenis kode SEBELUM dikirim ke server (agar timer / kunci perangkat kode lain tidak ikut berjalan)
-async function axType(c){
- const k=KT()[c];if(k)return k;
- if(c&&c==(MK.code||localStorage.ac)&&P(MK.pid||localStorage.acp))return P(MK.pid||localStorage.acp).t;
- for(const x of Object.values(AX))if(x.code==c&&P(x.pid))return P(x.pid).t;
- const m=my();if(!m.length)return null;
- try{const l=(await api('mycode',{invs:m.map(x=>x.inv),did:DID})).codes;let t=null;
-  l.forEach(x=>{const o=m.find(y=>y.inv==x.inv);if(!o)return;ktSet(x.code,o.pid);if(String(x.code).toUpperCase()==c)t=P(o.pid)?.t||null});return t}catch(e){return null}}
-const isExp=s=>/habis|claim pembelian|menit lagi|tidak aktif|kedaluwarsa/i.test(String(s));
 async function axGo(k,c0){const a=AX[k],c=(c0||$('#ax'+k).value).trim().toUpperCase();if(!c)return alert('Isi kode akses dulu.');
- const t0=await axType(c);if(t0&&t0!=a.t)return axWrong(t0,a.nm);
- try{const r=await api('verify',{code:c,did:DID}),t=P(r.pid)?.t;ktSet(c,r.pid);if(t!=a.t)return axWrong(t,a.nm);
-  a.code=c;a.pid=r.pid;a.exp=r.left?Date.now()+r.left:0;axSave(a);axR(a)}
- catch(e){// kode sudah habis waktunya: jangan tampilkan ucapan terima kasih di maker yang salah
-  if(isExp(e.message)){if(t0==a.t)return say('Waktu akses kode '+a.nm+' ini sudah habis. '+(typeof THX!='undefined'?THX:''),'info','Waktu akses habis');
-   return say('Kode ini sudah tidak aktif atau bukan kode akses '+a.nm+'. Pastikan kamu memasukkan kode '+a.nm+' yang masih aktif.','warning','Kode tidak dapat digunakan')}
-  alert(e.message)}}
+ try{const r=await api('verify',{code:c,did:DID,want:a.t}),t=P(r.pid)?.t;if(t!=a.t)return axWrong(t,a.nm);
+  a.code=c;a.pid=r.pid;a.exp=r.left?Date.now()+r.left:0;axSave(a);axR(a)}catch(e){alert(e.message)}}
 async function axMy(k){const a=AX[k],m=my();if(!m.length)return say('Belum ada pembelian di perangkat ini.','info','Kode tidak tersedia');
  try{const l=(await api('mycode',{invs:m.map(x=>x.inv),did:DID})).codes.filter(c=>{const o=m.find(x=>x.inv==c.inv);return o&&P(o.pid)?.t==a.t&&(!c.left||c.left>0)});
   if(!l.length)return say('Tidak ada kode aktif untuk '+a.nm+'. Jika waktu habis, hubungi admin.','info','Kode tidak tersedia');
@@ -104,16 +87,19 @@ async function axMy(k){const a=AX[k],m=my();if(!m.length)return say('Belum ada p
 async function axOut(k){const a=AX[k];if(!await ask(a.k=='pb'?'Kamu keluar dari Photobooth Maker. Kode tetap bisa dibuka lagi lewat Lihat kode saya, tapi hitungan waktu 10 menit tetap berjalan. Pastikan hasil sudah disimpan.':'Kamu keluar dari CV Maker. Pastikan CV sudah diunduh.',{title:'Keluar dari '+a.nm+' Maker?',ok:'Ya, keluar',no:'Batal'}))return;
  axClear(a);if(k=='pb'){pb.imgs=[];pb.stk=[]}axR(a)}
 setInterval(()=>{for(const a of [AX.pb,AX.cv]){if(!a.exp)continue;const ms=a.exp-Date.now(),e=$('#lf'+a.k);
- if(ms<=0){axClear(a);axR(a);say('Waktu akses '+a.nm+' habis. Silakan hubungi admin jika butuh bantuan.','warning','Waktu habis');continue}
+ if(ms<=0){axClear(a);axR(a);say('Waktu akses '+a.nm+' sudah habis. '+(typeof THX!='undefined'?THX:''),'info','Waktu akses habis');continue}
  if(e){const s=Math.ceil(ms/1000);e.textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}}},1000);
 let axDone=0;
-function axInit(){if(axDone)return;axDone=1;ktSet(localStorage.ac,localStorage.acp);[AX.pb,AX.cv].forEach(a=>{ktSet(a.code,a.pid);if(a.code)api('verify',{code:a.code,did:DID}).then(r=>{ktSet(a.code,r.pid);a.pid=r.pid;a.exp=r.left?Date.now()+r.left:0;axSave(a);axR(a)}).catch(e=>{say(e.message,'warning','Akses ditutup');axClear(a);axR(a)});else axR(a)})}
+function axInit(){if(axDone)return;axDone=1;[AX.pb,AX.cv].forEach(a=>{if(a.code)api('verify',{code:a.code,did:DID}).then(r=>{a.pid=r.pid;a.exp=r.left?Date.now()+r.left:0;axSave(a);axR(a)}).catch(e=>{say(e.message,'warning','Akses ditutup');axClear(a);axR(a)});else axR(a)})}
 
 /* ---------- Polaroid basic: hanya 10 menit, tanpa klaim tambahan ---------- */
 // teks "claim pembelian pertama / +5 menit" diganti ucapan terima kasih (penggantinya ada di say() pada index.html)
 const _say=say;say=function(t,i,ti){return _say(t,i,ti)};
 const _mkR=mkRender;mkRender=function(){const p=P(MK.pid);if(p&&(p.t=='pb'||p.t=='cv')){MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');say('Kode akses '+(p.t=='pb'?'Photobooth':'CV')+' tidak dapat digunakan di Polaroid Maker.','warning','Kode tidak cocok')}_mkR()};
-const _unl=unlock;unlock=async function(){const c=($('#ac')?.value||'').trim().toUpperCase(),t=c&&await axType(c);if(t=='pb'||t=='cv')return axWrong(t,'Polaroid Maker');await _unl();if(c&&MK.code==c)ktSet(c,MK.pid)};
+// Polaroid Maker: kirim want:'pol' agar kode Photobooth/CV ditolak server
+unlock=async function(){const c=($('#ac')?.value||'').trim().toUpperCase();if(!c)return alert('Isi kode akses dulu.');
+ try{const r=await api('verify',{code:c,did:DID,want:'pol'}),t=P(r.pid)?.t;if(t!='pol'&&t!='tpl')return axWrong(t,'Polaroid Maker');
+  MK={code:c,pid:r.pid,exp:r.left?Date.now()+r.left:0};localStorage.ac=c;localStorage.acp=r.pid;mkRender()}catch(e){alert(e.message)}};
 const _alb=albumForm;albumForm=function(cd,pre){_alb();if(typeof cd=='string')$('#ak').value=cd;if(pre){ai=pre;$('#apx').textContent='✓ Foto dipilih'}};
 
 /* ---------- Katalog: tampilan produk pb & cv ---------- */
