@@ -230,7 +230,11 @@ function guessIcon(t){t=String(t).toLowerCase();
  if(/gagal|salah|tidak ditemukan|tidak valid|tidak berlaku|kesalahan|error|ditolak|habis/.test(t))return'error';
  if(/lengkapi|pilih|tambahkan|wajib|dulu|isi |belum/.test(t))return'warning';return'info'}
 const TITLE={success:'Berhasil',error:'Oops…',warning:'Perhatian',info:'Info'};
-function say(t,icon,title){if(!SW)return _alert(t);const ic=icon||guessIcon(t);return SW.fire({icon:ic,title:title||TITLE[ic],text:String(t),confirmButtonText:'OK'})}
+// pesan "claim pembelian pertama / +5 menit" (termasuk yang datang dari server) diganti ucapan terima kasih
+const THX='Terima kasih telah order di KOELSTUDIO, ditunggu order berikutnya! 💙';
+function fixMsg(t){t=String(t??'');if(!/claim pembelian pertama|akses \d+ menit lagi/i.test(t))return null;
+ const a=t.replace(/\s*Silakan hubungi admin untuk claim pembelian pertama[^.]*\.?/i,'').trim();return(a?a+' ':'')+THX}
+function say(t,icon,title){const fx=fixMsg(t);if(fx){t=fx;icon='info';title='Waktu akses habis'}if(!SW)return _alert(t);const ic=icon||guessIcon(t);return SW.fire({icon:ic,title:title||TITLE[ic],text:String(t),confirmButtonText:'OK'})}
 async function ask(t,o={}){if(!SW)return _confirm(t);const r=await SW.fire({icon:o.icon||'warning',iconColor:o.danger?'#B4233C':'#72A6B7',title:o.title||'Konfirmasi',text:t,showCancelButton:true,confirmButtonText:o.ok||'Ya, lanjutkan',cancelButtonText:o.no||'Batal',confirmButtonColor:o.danger?'#9B2C3B':'#1E2D33',focusCancel:!!o.danger});return!!r.isConfirmed}
 window.alert=t=>{say(t)};
 function contact(inv){const o=inv&&(my().find(x=>x.inv==inv)||{inv});const t=inv?`Halo admin KOELSTUDIO, pesanan saya belum bisa diakses.\nInvoice: ${inv}`:'Halo admin KOELSTUDIO, saya butuh bantuan.';window.open(`https://wa.me/6285377270536${S.cfg.wa}?text=${encodeURIComponent(t)}`,'_blank')}
@@ -372,7 +376,7 @@ function showMyCode(){const l=MYC.filter(c=>!c.until||c.until>Date.now());
  openM(`<h2>Kode saya</h2>${l.map(c=>`<div class="row"><b>${esc(c.item)}</b> · ${esc(c.inv)}<br><b style="font-size:22px;color:var(--acc-d)">${esc(c.code)}</b><br><button class="btn gold" onclick="useCode('${esc(c.code)}')">Pakai kode ini</button></div>`).join('')}`)}
 function useCode(c){closeM();const i=$('#ac');if(i){i.value=c;unlock()}}
 setInterval(()=>{if(!MK.exp)return;const ms=MK.exp-Date.now(),e=$('#lf');
- if(ms<=0){MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');mk.img=null;mkRender();say('Waktu akses habis. Silakan hubungi admin untuk claim pembelian pertama dan dapat akses 10 menit lagi.','warning','Waktu habis');return}
+ if(ms<=0){MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');mk.img=null;mkRender();say('Waktu akses sudah habis. '+THX,'info','Waktu akses habis');return}
  if(e){const s=Math.ceil(ms/1000);e.textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}},1000);
   async function keluar(){
   if(!await ask('Kamu keluar dari Polaroid Maker. Kode tetap berlaku dan bisa dibuka lagi lewat tombol Lihat kode saya, tapi untuk polaroid basic hitungan waktu tetap berjalan. Pastikan hasil sudah disimpan.',{title:'Keluar dari Polaroid Maker?',ok:'Ya, keluar',no:'Batal'}))return;
