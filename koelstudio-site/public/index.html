@@ -234,7 +234,8 @@ const TITLE={success:'Berhasil',error:'Oops…',warning:'Perhatian',info:'Info'}
 const THX='Terima kasih telah order di KOELSTUDIO, ditunggu order berikutnya! 💙';
 function fixMsg(t){t=String(t??'');if(!/claim pembelian pertama|akses \d+ menit lagi/i.test(t))return null;
  const a=t.replace(/\s*Silakan hubungi admin untuk claim pembelian pertama[^.]*\.?/i,'').trim();return(a?a+' ':'')+THX}
-function say(t,icon,title){const fx=fixMsg(t);if(fx){t=fx;icon='info';title='Waktu akses habis'}if(!SW)return _alert(t);const ic=icon||guessIcon(t);return SW.fire({icon:ic,title:title||TITLE[ic],text:String(t),confirmButtonText:'OK'})}
+function say(t,icon,title){const fx=fixMsg(t);if(fx)t=fx;
+ if(/Terima kasih telah order/.test(t)){icon='info';title='Waktu akses habis'}else if(/tidak dapat digunakan di/.test(t)){icon='warning';title='Kode tidak cocok'}if(!SW)return _alert(t);const ic=icon||guessIcon(t);return SW.fire({icon:ic,title:title||TITLE[ic],text:String(t),confirmButtonText:'OK'})}
 async function ask(t,o={}){if(!SW)return _confirm(t);const r=await SW.fire({icon:o.icon||'warning',iconColor:o.danger?'#B4233C':'#72A6B7',title:o.title||'Konfirmasi',text:t,showCancelButton:true,confirmButtonText:o.ok||'Ya, lanjutkan',cancelButtonText:o.no||'Batal',confirmButtonColor:o.danger?'#9B2C3B':'#1E2D33',focusCancel:!!o.danger});return!!r.isConfirmed}
 window.alert=t=>{say(t)};
 function contact(inv){const o=inv&&(my().find(x=>x.inv==inv)||{inv});const t=inv?`Halo admin KOELSTUDIO, pesanan saya belum bisa diakses.\nInvoice: ${inv}`:'Halo admin KOELSTUDIO, saya butuh bantuan.';window.open(`https://wa.me/6285377270536${S.cfg.wa}?text=${encodeURIComponent(t)}`,'_blank')}
