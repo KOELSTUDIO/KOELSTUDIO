@@ -1,12 +1,13 @@
-/* ===== KOELSTUDIO ADD-ON: Photobooth Maker · CV Maker · Pencarian Admin =====
+/* ===== KOELSTUDIO ADD-ON v2: Photobooth · CV Maker · Preview slider · Panduan · Album 4/halaman · Cari pesanan =====
    Pasang SETELAH script utama:  <script src="koel-addon.js"></script>  (sebelum </body>) */
 
 /* ---------- CSS ---------- */
 document.head.insertAdjacentHTML('beforeend',`<style>
-#pcv{max-height:78vh}#sgc{max-width:360px;width:100%;background:#fff!important;border:1px dashed var(--acc);touch-action:none;max-height:none!important}
-#pcv{touch-action:none}
+#pcv{max-height:78vh;touch-action:none}#sgc{max-width:360px;width:100%;background:#fff!important;border:1px dashed var(--acc);touch-action:none;max-height:none!important}
 #cvw{width:100%;overflow:hidden;background:#fff;border-radius:8px;box-shadow:var(--sh)}#cvp{width:794px;transform-origin:0 0}
 .cvth{width:159px;height:224px;overflow:hidden;border-radius:6px;box-shadow:var(--sh);background:#fff}.cvth .cv{transform:scale(.2);transform-origin:0 0}
+.cvm{width:135px;height:191px;overflow:hidden;border-radius:4px;box-shadow:var(--sh);background:#fff}.cvm .cv{transform:scale(.17);transform-origin:0 0}
+@media(max-width:700px){.card .cvm{zoom:.62}}
 .cv{width:794px;min-height:1123px;background:#fff;color:#222;font:13.5px/1.55 Arial,Helvetica,sans-serif;padding:48px 52px;box-sizing:border-box;text-align:left}
 .cv h1{font:700 32px/1.1 Georgia,serif;color:var(--a);margin:0}.cv h2{font:500 15px Arial,sans-serif;margin:4px 0 8px;color:#555;letter-spacing:.08em;text-transform:uppercase}
 .cv h3{font:700 12.5px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--a);margin:20px 0 8px;padding-bottom:4px;border-bottom:1.5px solid var(--a)}
@@ -21,14 +22,50 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .t-minimal .hd{flex-direction:column;text-align:center}.t-minimal h1{color:#111}.t-minimal h3{color:#111;border-bottom:1px solid #ccc;font-weight:600}.t-minimal .sk{border-color:#ccc;color:#444}.t-minimal .ph{border-radius:50%;width:110px;height:110px}
 .t-elegant h1,.t-elegant h3{font-family:Georgia,serif}.t-elegant h3{border:0;border-left:4px solid var(--a);padding-left:10px}.t-elegant .hd{background:rgba(0,0,0,.04);padding:20px;border-radius:10px;border-left:4px solid var(--a)}.t-elegant .ph{order:2;margin-left:auto}
 .t-ats h1{color:#000;font-family:Arial,sans-serif}.t-ats h3{color:#000;border-bottom:1px solid #000;letter-spacing:.05em}.t-ats .sk{border:0;padding:0;margin-right:4px;color:#222;border-radius:0}.t-ats .sk:after{content:','}.t-ats .sk:last-child:after{content:''}
+/* preview slider */
+.pvw{position:relative}.pvs{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 16px;scrollbar-width:none;align-items:flex-end}.pvs::-webkit-scrollbar{display:none}
+.pvi{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.pvi small{color:var(--mut);font:600 11px var(--sans)}
+.pvl{font:600 12px var(--sans);color:var(--acc-d);background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:99px;padding:5px 12px}
+.pva{position:absolute;top:40%;z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);cursor:pointer;font-size:20px;box-shadow:var(--sh)}.pva:first-child{left:-6px}.pva:last-child{right:-6px}
+/* album 4 per halaman */
+#agrid{grid-template-columns:repeat(4,1fr)}@media(max-width:700px){#agrid{grid-template-columns:repeat(2,1fr)}}
 </style>`);
 
 /* ---------- Sisipkan bagian halaman ---------- */
 $('#maker').insertAdjacentHTML('afterend',`<section id="photobooth" class="alt"><div class="wrap"><span class="tag">Photobooth Maker</span><h2 class="split">Buat photobooth kamu sendiri</h2><div id="pbbox"></div></div></section><section id="cvmaker"><div class="wrap"><span class="tag">CV Maker</span><h2 class="split">Buat CV profesional</h2><div id="cvbox"></div></div></section>`);
 document.querySelector('nav a[href="#maker"]').insertAdjacentHTML('afterend','<a href="#photobooth">Photobooth</a><a href="#cvmaker">CV</a>');
-$('#sws').parentNode.insertAdjacentHTML('beforeend',`<p style="margin:30px 0 10px">Contoh Photobooth (jenis layout):</p><div class="sw" id="pbl"></div><p style="margin:30px 0 10px">Template warna Photobooth:</p><div class="sw" id="pbc"></div><p style="margin:30px 0 10px">Template CV:</p><div class="sw" id="cvl"></div>`);
 FL.pb='Photobooth';FL.cv='CV';
 document.querySelector('#album small').textContent='Khusus pembeli polaroid & photobooth';
+
+/* ---------- PREVIEW: satu tempat, bisa dibuka & digeser ---------- */
+{const w=$('#swc').closest('section').querySelector('.wrap');[...w.children].forEach(c=>{if(!c.matches('.tag,.split'))c.remove()});w.querySelector('.split').textContent='Contoh semua produk';
+ w.insertAdjacentHTML('beforeend',`<button class="btn g" id="pvt" onclick="pvTog()">Lihat contoh produk ▾</button><div id="pvb" style="display:none;margin-top:18px"><div class="flt" id="pvtabs"></div><div class="pvw"><button class="pva" onclick="pvGo(-1)">‹</button><div class="pvs" id="pvs" data-lenis-prevent></div><button class="pva" onclick="pvGo(1)">›</button></div></div>`)}
+let pvT='pol',pvOpen=0;
+const pvItem=(img,l,s)=>`<div class="pvi">${img}<span class="pvl">${l}</span>${s?`<small>${s}</small>`:''}</div>`;
+function pvItems(t){
+ if(t=='pol')return COLORS.map(c=>pvItem(`<div class="pm" style="background:${c[1]};width:92px;height:112px;padding:6px 6px 24px;box-sizing:border-box"><div style="background:#B7CBD0"></div></div>`,c[0],'Warna')).join('')+S.cfg.prods.filter(p=>p.t=='pol').map(p=>{const k=Math.min(13,170/p.h);return pvItem(`<div class="pm" style="width:${p.w*k}px;height:${p.h*k}px;padding:5px 5px 20px;box-sizing:border-box"><div style="background:#B7CBD0"></div></div>`,esc(p.n.replace('Polaroid ','')),p.w+'×'+p.h+' cm · '+rp(price(p)))}).join('');
+ if(t=='pb')return Object.entries(LAY).map(([k,v])=>pvItem(`<img src="${pbThumb(k,1)}" style="height:190px;box-shadow:var(--sh)">`,v[0],v[3]+'×'+v[4]+' cm')).join('')+PCOL.map((c,i)=>pvItem(`<img src="${pbThumb('strip4',i)}" style="height:190px;box-shadow:var(--sh)">`,c[0],'Warna')).join('');
+ return CVT.map(c=>pvItem(`<div class="cvth">${cvHTML({...SMP,tpl:c[0]})}</div>`,c[1])).join('')}
+function pvR(){if(!pvOpen)return;$('#pvtabs').innerHTML=[['pol','Polaroid'],['pb','Photobooth'],['cv','CV']].map(([k,v])=>`<button class="${k==pvT?'on':''}" onclick="pvT='${k}';pvR();$('#pvs').scrollLeft=0">${v}</button>`).join('');$('#pvs').innerHTML=pvItems(pvT)}
+function pvTog(){pvOpen=!pvOpen;$('#pvb').style.display=pvOpen?'block':'none';$('#pvt').textContent=pvOpen?'Tutup contoh ▴':'Lihat contoh produk ▾';if(pvOpen){pvR();gsap.from('#pvb',{opacity:0,y:20,duration:.5})}}
+function pvGo(d){$('#pvs').scrollBy({left:d*300,behavior:'smooth'})}
+
+/* ---------- PANDUAN: tombol yang bisa dibuka ---------- */
+const GD={pol:['Panduan Polaroid',[['1 · PILIH','Pilih polaroid (warna default) atau polaroid custom, klik produk lalu checkout.'],['2 · BAYAR','Pilih metode (QRIS/DANA/OVO/SeaBank), klik tombol WhatsApp, invoice terkirim otomatis.'],['3 · KIRIM BUKTI','Transfer lalu kirim bukti ke WA. Admin memverifikasi.'],['4 · KODE AKSES','Admin mengirim kode akses. Masukkan di Polaroid Maker. Kode hanya membuka produk yang kamu beli.'],['5 · UPLOAD FOTO','Tambahkan fotomu ke polaroid.'],['6 · SIMPAN','Pilih Otomatis, Utuh, atau Manual agar foto tidak terpotong. Simpan HD atau cetak langsung sebelum waktu 10 menit habis.']]],
+ pb:['Panduan Photobooth',[['1 · PILIH LAYOUT','Pilih produk Photobooth sesuai layout yang kamu mau (strip, grid, vintage, korean), lalu checkout.'],['2 · BAYAR','Pilih metode pembayaran, klik tombol WhatsApp, invoice terkirim otomatis.'],['3 · KIRIM BUKTI','Transfer lalu kirim bukti ke WA. Admin memverifikasi dan mengirim kode akses.'],['4 · BUKA MAKER','Masukkan kode di Photobooth Maker. Akses 10 menit dan hanya untuk 1 perangkat.'],['5 · ATUR','Pilih warna, atur ukuran, upload foto tiap bingkai, tambah teks dan stiker.'],['6 · SIMPAN','Simpan HD, cetak langsung, atau bagikan ke Album sebelum waktu habis.']]],
+ cv:['Panduan CV',[['1 · PILIH TEMPLATE','Pilih produk CV sesuai template yang kamu suka, lalu checkout.'],['2 · BAYAR','Pilih metode pembayaran, klik tombol WhatsApp, invoice terkirim otomatis.'],['3 · KIRIM BUKTI','Transfer lalu kirim bukti ke WA. Admin memverifikasi dan mengirim kode akses.'],['4 · ISI CV','Masukkan kode di CV Maker, lalu ketik data diri, pengalaman, pendidikan, dan keahlian. Tambahkan foto bila perlu.'],['5 · TANDA TANGAN','Gambar langsung dengan jari atau upload foto tanda tangan (otomatis transparan).'],['6 · UNDUH','Unduh sebagai gambar PNG di HP atau langsung PDF.']]]};
+let gdK='';
+{const w=$('#panduan .wrap');w.querySelector('.steps').remove();w.insertAdjacentHTML('beforeend',`<div class="flt" id="gdb">${Object.entries(GD).map(([k,v])=>`<button id="gd${k}" onclick="gdTog('${k}')">${v[0]}</button>`).join('')}</div><div id="gdc"></div>`)}
+function gdTog(k){gdK=gdK==k?'':k;Object.keys(GD).forEach(x=>$('#gd'+x).classList.toggle('on',x==gdK));const c=$('#gdc');c.innerHTML=gdK?`<div class="steps">${GD[k][1].map(s=>`<div><b>${s[0]}</b><br>${s[1]}</div>`).join('')}</div>`:'';if(gdK)gsap.from('#gdc',{opacity:0,y:16,duration:.4})}
+
+/* ---------- ALBUM: 4 foto per halaman ---------- */
+renderAlbum=function(dir=0){const n=S.album.length,pg=Math.max(1,Math.ceil(n/4));ap=Math.min(ap,pg-1);
+ $('#agrid').innerHTML=Array.from({length:4},(_,k)=>{const a=S.album[ap*4+k],rot=(k%2?1:-1)*1.5;
+  if(!a){const w=8.8,h=10.7;return`<div class="cell"><figure class="ap em" style="width:min(100%,calc(var(--ch)*${(w/h).toFixed(3)}));aspect-ratio:${w}/${h}">${n?'':'Jadilah yang pertama'}</figure></div>`}
+  return`<div class="cell"><figure class="ap" style="width:min(100%,calc(var(--ch)*${(a.w/a.h).toFixed(3)}));aspect-ratio:${a.w}/${a.h};transform:rotate(${rot}deg)"><div class="ph" style="background-image:url(${esc(a.img)})"></div><figcaption><b>${esc(a.name)}</b>${esc(a.cap)}</figcaption></figure></div>`}).join('');
+ $('#apn').textContent=`Halaman ${ap+1} / ${pg}`;
+ if(dir)gsap.fromTo('.cell',{opacity:0,y:30,rotateY:dir*25},{opacity:1,y:0,rotateY:0,stagger:.07,duration:.6,ease:'power3.out'})};
+albPg=function(d){const pg=Math.max(1,Math.ceil(S.album.length/4));ap=(ap+d+pg)%pg;renderAlbum(d)};
 
 /* ---------- Akses terpisah (kode Photobooth ≠ Polaroid ≠ CV) ---------- */
 const AX={pb:{t:'pb',k:'pb',nm:'Photobooth',box:'#pbbox',code:localStorage.pbc||'',pid:localStorage.pbp||'',exp:0},cv:{t:'cv',k:'cv',nm:'CV',box:'#cvbox',code:localStorage.cvc||'',pid:localStorage.cvp||'',exp:0}};
@@ -56,9 +93,14 @@ const _mkR=mkRender;mkRender=function(){const p=P(MK.pid);if(p&&(p.t=='pb'||p.t=
 const _alb=albumForm;albumForm=function(cd,pre){_alb();if(typeof cd=='string')$('#ak').value=cd;if(pre){ai=pre;$('#apx').textContent='✓ Foto dipilih'}};
 
 /* ---------- Katalog: tampilan produk pb & cv ---------- */
-const _rpd=renderProds;renderProds=function(){_rpd();document.querySelectorAll('#prods .card').forEach(c=>{const p=S.cfg.prods[+c.getAttribute('onclick').match(/\d+/)[0]];
- if(p&&(p.t=='pb'||p.t=='cv')){c.querySelector('small').textContent=p.t=='pb'?'PHOTOBOOTH · AKSES 10 MENIT':'CV MAKER';const s=c.querySelector('.th span');if(s)s.textContent=p.t=='pb'?'📸':'📄'}})};
-const _det=detail;detail=function(i){_det(i);const p=S.cfg.prods[i],s=document.querySelector('#md .th span');if(s&&p&&(p.t=='pb'||p.t=='cv'))s.textContent=p.t=='pb'?'📸':'📄'};
+const tplName=k=>(CVT.find(t=>t[0]==k)||[])[1];
+function pthumb(p){if(p.img)return null;
+ if(p.t=='pb'&&LAY[p.lay])return`<img src="${pbThumb(p.lay,1)}" style="object-fit:contain;padding:10px;height:100%">`;
+ if(p.t=='cv'&&tplName(p.tp))return`<div class="cvm">${cvHTML({...SMP,tpl:p.tp})}</div>`;return null}
+function pfix(th,p){const t=pthumb(p);if(t)th.innerHTML=t;else if(!p.img&&th.querySelector('span'))th.querySelector('span').textContent=p.t=='pb'?'📸':'📄'}
+const _rpd=renderProds;renderProds=function(){_rpd();document.querySelectorAll('#prods .card').forEach(c=>{const p=S.cfg.prods[+c.getAttribute('onclick').match(/\d+/)[0]];if(!p||(p.t!='pb'&&p.t!='cv'))return;
+ pfix(c.querySelector('.th'),p);c.querySelector('small').textContent=p.t=='pb'?'PHOTOBOOTH · '+(LAY[p.lay]?LAY[p.lay][0].toUpperCase():'AKSES 10 MENIT'):'CV · '+(tplName(p.tp)||'MAKER').toUpperCase()})};
+const _det=detail;detail=function(i){_det(i);const p=S.cfg.prods[i],th=document.querySelector('#md .th');if(p&&th&&(p.t=='pb'||p.t=='cv'))pfix(th,p)};
 
 /* ---------- PHOTOBOOTH ---------- */
 const LAY={strip3:['3-Frame Photo Strip',1,3,5,15,0],strip4:['4-Frame Photo Strip',1,4,5,18,0],grid:['2x2 Photo Grid',2,2,10,12,0],vint:['Vintage Photobooth',1,4,5,17,'v'],kor:['Korean Self Photo',1,4,6,18,'k'],strip6:['6-Frame Photo Strip',2,3,8,18,0]};
@@ -82,9 +124,10 @@ function pbLay(v){pb.lay=v;pb.w=LAY[v][3];pb.h=LAY[v][4];pbR()}
 function pbPick(i){pick(d=>{const im=new Image();im.onload=()=>{pb.imgs[i]=im;pbR()};im.src=d},2048)}
 function pbStk(e){pb.stk.push({e,x:.5,y:.5,z:Math.min(pb.w,pb.h)*25});pbD()}
 function pbZ(f){const t=pb.stk[pb.stk.length-1];if(t){t.z*=f;pbD()}}
-function pbR(){const a=AX.pb,L=LAY[pb.lay],n=L[1]*L[2];
+function pbR(){const a=AX.pb,p=P(a.pid);if(p.lay&&LAY[p.lay]&&pb.lay!=p.lay){pb.lay=p.lay;pb.w=LAY[p.lay][3];pb.h=LAY[p.lay][4];pb.imgs=[]}
+ const L=LAY[pb.lay],n=L[1]*L[2];
  $('#pbbox').innerHTML=axHead(a)+`<div class="mk"><div style="text-align:center"><canvas id="pcv"></canvas><p style="font-size:12px;color:var(--mut)">Seret stiker di kanvas untuk memindahkan.</p></div><div>
- <label>Jenis photobooth</label><select onchange="pbLay(this.value)">${Object.entries(LAY).map(([k,v])=>`<option value="${k}" ${k==pb.lay?'selected':''}>${v[0]}</option>`).join('')}</select>
+ <label>Jenis photobooth</label>${p.lay?`<p style="margin-bottom:10px"><b>${L[0]}</b> <small style="color:var(--mut)">(sesuai produk yang dibeli)</small></p>`:`<select onchange="pbLay(this.value)">${Object.entries(LAY).map(([k,v])=>`<option value="${k}" ${k==pb.lay?'selected':''}>${v[0]}</option>`).join('')}</select>`}
  <label>Template warna</label><div class="cl">${PCOL.map((c,i)=>`<button class="${i==pb.col?'on':''}" onclick="pb.col=${i};pbR()">${c[0]}</button>`).join('')}</div>
  <label>Ukuran (cm): lebar × tinggi</label><div style="display:flex;gap:8px"><input type="number" min="3" max="40" step=".5" value="${pb.w}" oninput="pb.w=pbN(this.value,5);pbD()"><input type="number" min="3" max="40" step=".5" value="${pb.h}" oninput="pb.h=pbN(this.value,15);pbD()"></div>
  <label>Foto (${n} bingkai)</label><div class="sz">${Array.from({length:n},(_,i)=>`<button class="${pb.imgs[i]?'on':''}" onclick="pbPick(${i})">Foto ${i+1}${pb.imgs[i]?' ✓':''}</button>`).join('')}</div>
@@ -125,11 +168,11 @@ function cvHTML(d){const side=d.tpl=='modern'||d.tpl=='creative',ph=d.tpl=='ats'
  :`<div class="cv t-${d.tpl}" style="--a:${d.acc}"><div class="hd">${ph}<div>${nm}<p class="ct">${ct.join(' · ')}</p></div></div>${main}</div>`}
 function cvD(){const w=$('#cvw'),p=$('#cvp');if(!p)return;p.innerHTML=cvHTML(CVD);const s=Math.min(1,w.clientWidth/794);p.style.transform=`scale(${s})`;w.style.height=p.offsetHeight*s+'px'}
 window.addEventListener('resize',()=>cvD());
-function cvR(){const a=AX.cv,d=CVD;
+function cvR(){const a=AX.cv,d=CVD,pr=P(a.pid);if(pr.tp&&tplName(pr.tp))d.tpl=pr.tp;
  const f=(l,k,ta)=>`<label>${l}</label>`+(ta?`<textarea rows="3" oninput="CVD.${k}=this.value;cvD()">${esc(d[k])}</textarea>`:`<input value="${esc(d[k])}" oninput="CVD.${k}=this.value;cvD()">`),
  it=(L,i,k,ph,ta)=>ta?`<textarea rows="3" placeholder="${ph}" oninput="CVD.${L}[${i}].${k}=this.value;cvD()">${esc(d[L][i][k]||'')}</textarea>`:`<input placeholder="${ph}" value="${esc(d[L][i][k]||'')}" oninput="CVD.${L}[${i}].${k}=this.value;cvD()">`;
  $('#cvbox').innerHTML=axHead(a)+`<div class="mk"><div><div id="cvw"><div id="cvp"></div></div></div><div>
- <label>Template CV</label><div class="cl">${CVT.map(t=>`<button class="${t[0]==d.tpl?'on':''}" onclick="CVD.tpl='${t[0]}';cvR()">${t[1]}</button>`).join('')}</div>
+ <label>Template CV</label>${pr.tp&&tplName(pr.tp)?`<p style="margin-bottom:10px"><b>${tplName(pr.tp)}</b> <small style="color:var(--mut)">(sesuai produk yang dibeli)</small></p>`:`<div class="cl">${CVT.map(t=>`<button class="${t[0]==d.tpl?'on':''}" onclick="CVD.tpl='${t[0]}';cvR()">${t[1]}</button>`).join('')}</div>`}
  <label>Warna aksen</label><div class="cl">${CVC.map(c=>`<button class="${c==d.acc?'on':''}" style="background:${c};width:34px;height:28px" onclick="CVD.acc='${c}';cvR()"></button>`).join('')}</div>
  <label>Foto (tidak dipakai di template ATS)</label><button class="btn g" onclick="pick(u=>{CVD.photo=u;cvD()},800)">Upload foto</button> <button class="btn g" onclick="CVD.photo='';cvD()">Hapus foto</button>
  ${f('Nama lengkap','name')}${f('Jabatan / posisi','title')}${f('Email','email')}${f('No. HP','tel')}${f('Alamat','addr')}${f('Profil singkat','sum',1)}
@@ -159,26 +202,22 @@ async function cvDl(t){try{if(!window.html2canvas)await lib('https://cdnjs.cloud
  if(t=='png'){c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm+'.png';a.click()},'image/png');return}
  const pdf=new jspdf.jsPDF('p','mm','a4'),H=c.height*210/c.width,img=c.toDataURL('image/jpeg',.95);let y=0;for(;;){pdf.addImage(img,'JPEG',0,-y,210,H);y+=297;if(y>=H-1)break;pdf.addPage()}pdf.save(nm+'.pdf')}catch(e){alert(e.message)}}
 
-/* ---------- Preview contoh (Photobooth & CV) ---------- */
-const _rm=renderMisc;renderMisc=function(){_rm();
- if($('#pbl')){$('#pbl').innerHTML=Object.entries(LAY).map(([k,v])=>`<figure><img src="${pbThumb(k,1)}" style="height:170px;box-shadow:var(--sh)"><span>${v[0]}<br><b>${v[3]}×${v[4]} cm</b></span></figure>`).join('');
-  $('#pbc').innerHTML=PCOL.map((c,i)=>`<figure><img src="${pbThumb('strip4',i)}" style="height:150px;box-shadow:var(--sh)"><span>${c[0]}</span></figure>`).join('');
-  $('#cvl').innerHTML=CVT.map(t=>`<figure><div class="cvth">${cvHTML({...SMP,tpl:t[0]})}</div><span>${t[1]}</span></figure>`).join('')}
- axInit()};
+/* ---------- Preview & init ---------- */
+renderMisc=function(){pvR();axInit()};
 
-/* ---------- ADMIN: tab Pesanan CV terpisah + pencarian ---------- */
-admR=function(){const T={o:'Pesanan',c:'Pesanan CV',b:'Pembayaran',p:'Produk',m:'Banner',r:'Ulasan & Ticker',a:'Album',u:'Popup',s:'Pengaturan'};
+/* ---------- ADMIN: produk Photobooth & CV otomatis + pencarian pesanan ---------- */
+function seedProds(){let ch=0;const P0=S.cfg.prods;
+ [['pb','lay',Object.keys(LAY)],['cv','tp',CVT.map(t=>t[0])]].forEach(([t,f,keys])=>{
+  const nm=k=>t=='pb'?'Photobooth · '+LAY[k][0]:'CV · '+tplName(k);
+  P0.filter(p=>p.t==t&&!p[f]).forEach(p=>{const k=keys.find(k=>!P0.some(q=>q.t==t&&q[f]==k));if(k){p[f]=k;p.n=nm(k);if(t=='pb'){p.w=LAY[k][3];p.h=LAY[k][4]}ch=1}});
+  keys.forEach(k=>{if(!P0.some(p=>p.t==t&&p[f]==k)){P0.push(t=='pb'?{id:'pb-'+k,t:'pb',lay:k,n:nm(k),p:15000,d:0,w:LAY[k][3],h:LAY[k][4],desc:'Akses Photobooth Maker 10 menit di 1 perangkat untuk layout '+LAY[k][0]+'. Ukuran bisa diatur, plus teks dan stiker.',img:''}:{id:'cv-'+k,t:'cv',tp:k,n:nm(k),p:20000,d:0,w:21,h:29.7,desc:'Buat CV dengan template '+tplName(k)+'. Isi sendiri, tambah foto dan tanda tangan, unduh PNG atau PDF.',img:''});ch=1}})});
+ if(ch){sv();rall();renderProds()}}
+admR=function(){seedProds();const T={o:'Pesanan',b:'Pembayaran',p:'Produk',m:'Banner',r:'Ulasan & Ticker',a:'Album',u:'Popup',s:'Pengaturan'};
  openM(`<h2>Dashboard Admin <button class="btn g" onclick="sessionStorage.removeItem('pin');closeM()">Keluar</button></h2><div class="tabs">${Object.entries(T).map(([k,v])=>`<button class="btn ${k==tab?'gold':'g'}" onclick="tab='${k}';admR()">${v}</button>`).join('')}</div><small id="svs" style="color:var(--gold)"></small><div id="ab">Memuat…</div>`,'adm');fill()};
 let ordS='';
 const ordTxt=r=>{const c=r.cloneNode(true);c.querySelectorAll('select,button').forEach(x=>x.remove());return c.textContent.toLowerCase()};
 function ordQ(v){ordS=v;const q=v.trim().toLowerCase();document.querySelectorAll('#ol>.row').forEach(r=>r.style.display=!q||ordTxt(r).includes(q)?'':'none')}
 const _ao=AB.o;
-async function ordF(cvTab){const h=(await _ao()).replace(/<button[^>]*claim:1[^>]*>.*?<\/button>/g,'').replace(' · sudah claim',''),t=document.createElement('template');t.innerHTML=h;
- const rows=[...t.content.children].filter(e=>e.classList.contains('row')).filter(r=>{const o=A.o.find(x=>x.inv==r.querySelector('b').textContent);return(P(o?.pid)?.t=='cv')==!!cvTab});
- const q=ordS.trim().toLowerCase();rows.forEach(r=>{if(q&&!ordTxt(r).includes(q))r.style.display='none'});
- return`<input placeholder="🔍 Cari nama, WhatsApp, invoice, atau kode akses" value="${esc(ordS)}" oninput="ordQ(this.value)"><div id="ol">${rows.map(r=>r.outerHTML).join('')||'Tidak ada pesanan.'}</div>`}
-AB.o=()=>ordF(0);AB.c=()=>ordF(1);
-const _ap=AB.p;
-const pbAdd=()=>['pb','cv'].filter(t=>!S.cfg.prods.some(p=>p.t==t)).map(t=>`<button class="btn gold" onclick="addProd('${t}')">+ Tambah produk ${t=='pb'?'Photobooth':'CV Maker'}</button> `).join('');
-function addProd(t){S.cfg.prods.push(t=='pb'?{id:'photobooth',t:'pb',n:'Photobooth Maker (10 menit)',p:15000,d:0,w:5,h:15,desc:'Akses Photobooth Maker 10 menit di 1 perangkat. 6 jenis layout, ukuran bebas, teks dan stiker.',img:''}:{id:'cv-maker',t:'cv',n:'CV Maker',p:20000,d:0,w:21,h:29.7,desc:'Buat CV lengkap dengan banyak template, foto, tanda tangan, unduh PNG atau PDF.',img:''});sv();rall();admR()}
-AB.p=async()=>(await _ap())+'<div style="margin-top:12px">'+pbAdd()+'</div>';
+AB.o=async()=>{const h=(await _ao()).replace(/<button[^>]*claim:1[^>]*>.*?<\/button>/g,'').replace(' · sudah claim',''),t=document.createElement('template');t.innerHTML=h;
+ const rows=[...t.content.children].filter(e=>e.classList.contains('row')),q=ordS.trim().toLowerCase();rows.forEach(r=>{if(q&&!ordTxt(r).includes(q))r.style.display='none'});
+ return`<input placeholder="🔍 Cari nama, WhatsApp, invoice, atau kode akses" value="${esc(ordS)}" oninput="ordQ(this.value)"><div id="ol">${rows.map(r=>r.outerHTML).join('')||'Belum ada pesanan.'}</div>`};
