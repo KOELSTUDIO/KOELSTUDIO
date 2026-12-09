@@ -445,5 +445,6 @@ document.querySelectorAll('.split').forEach(el=>{el.innerHTML=el.textContent.tri
  if(MK.code)api('verify',{code:MK.code,did:DID}).then(r=>{MK.pid=r.pid;MK.exp=r.left?Date.now()+r.left:0;localStorage.acp=r.pid;mkRender()}).catch(e=>{say(e.message,'warning','Akses ditutup');MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');mkRender()});else mkRender();
  setTimeout(()=>showPop(0),1200);setInterval(()=>refresh().catch(()=>{}),60000)})();
 </script>
+<script src="koel-addon.js"></script>  
 </body>
 </html>
