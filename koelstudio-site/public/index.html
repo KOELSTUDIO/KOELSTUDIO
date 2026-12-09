@@ -3,6 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* KOEL-IAB: saat dibuka ulang di Chrome dari Instagram/TikTok, bawa kode akses & riwayat dari browser IG */
+(function(){try{var q=new URLSearchParams(location.search),d=q.get('iabdid');if(!d)return;
+ var a=q.get('iabac'),p=q.get('iabacp'),m=q.get('iabmy'),h=q.get('iabh');
+ if(!localStorage.did||a)localStorage.did=d;
+ if(a){localStorage.ac=a;if(p)localStorage.acp=p}
+ if(m){var cur=[];try{cur=JSON.parse(localStorage.my||'[]')}catch(e){}
+  JSON.parse(m).forEach(function(x){if(!cur.some(function(y){return y.inv==x.inv}))cur.push(x)});localStorage.my=JSON.stringify(cur)}
+ ['iabdid','iabac','iabacp','iabmy','iabh'].forEach(function(k){q.delete(k)});var r=q.toString();
+ history.replaceState(null,'',location.pathname+(r?'?'+r:'')+(h?'#'+h:location.hash))}catch(e){}})();
+</script>
 <title>KOELSTUDIO – Polaroid & Undangan Digital</title>
 <meta name="description" content="KOELSTUDIO: polaroid digital, polaroid custom, undangan digital dan undangan ulang tahun.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +30,7 @@
 --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
 --sh:0 1px 2px rgba(30,45,51,.05),0 14px 34px -20px rgba(30,45,51,.28);--ch:250px;--u:13px}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:auto}body{overflow-x:clip}img{max-width:100%}.row,.rv{overflow-wrap:anywhere}
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;max-width:100%}@supports not (overflow-x:clip){html,body{overflow-x:hidden}}img{max-width:100%}.row,.rv{overflow-wrap:anywhere}
 body{background:var(--bg);color:var(--ink);font:400 15.5px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 520px at 88% -12%,rgba(114,166,183,.26),transparent 60%),radial-gradient(700px 460px at -10% 35%,rgba(255,255,255,.7),transparent 60%)}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -98,7 +109,7 @@ canvas{max-height:60vh}.tabs .btn{padding:6px 10px;font-size:12px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
 .steps div{border-left:2px solid var(--acc);padding:14px 18px;background:var(--card);border-radius:0 16px 16px 0;box-shadow:var(--sh)}
 .steps b{color:var(--acc-d);font:700 12px var(--sans);letter-spacing:.14em}
-.tk{background:var(--ink);color:#E0EDEE;overflow:hidden;white-space:nowrap;font:500 13px var(--sans);padding:9px 0}
+.tk{max-width:100%;background:var(--ink);color:#E0EDEE;overflow:hidden;white-space:nowrap;font:500 13px var(--sans);padding:9px 0}
 .tk div{display:inline-block;animation:tk 40s linear infinite}.tk span{margin:0 30px}.tk span:before{content:"✦ ";color:var(--acc)}
 @keyframes tk{to{transform:translateX(-50%)}}
 .ov{position:fixed;inset:0;background:rgba(20,35,40,.42);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:50;display:none;place-items:center;padding:16px}
@@ -451,6 +462,76 @@ document.querySelectorAll('.split').forEach(el=>{el.innerHTML=el.textContent.tri
  if(MK.code)api('verify',{code:MK.code,did:DID}).then(r=>{MK.pid=r.pid;MK.exp=r.left?Date.now()+r.left:0;localStorage.acp=r.pid;mkRender()}).catch(e=>{say(e.message,'warning','Akses ditutup');MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');mkRender()});else mkRender();
  setTimeout(()=>showPop(0),1200);setInterval(()=>refresh().catch(()=>{}),60000)})();
 </script>
-<script src="koel-addon.js"></script>  
+<script src="koel-addon.js"></script>
+<!-- ===== KOEL-IAB: perbaikan untuk browser bawaan Instagram / TikTok / Facebook ===== -->
+<style>
+#iabBar{display:flex;align-items:center;gap:10px;background:#1E2D33;color:#E0EDEE;padding:10px 14px;font:500 13px/1.4 var(--sans)}
+#iabBar span{flex:1}
+#iabBar button{background:#72A6B7;color:#1E2D33;border:0;border-radius:99px;padding:8px 14px;font:600 13px var(--sans);white-space:nowrap;cursor:pointer}
+#iabBar .ix{background:none;color:#E0EDEE;padding:4px 6px}
+#iabModal{position:fixed;inset:0;z-index:3000;background:rgba(20,35,40,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center;color:#fff;font:500 14px/1.5 var(--sans)}
+#iabModal.on{display:flex}
+#iabModal img{max-width:100%;max-height:60vh;border-radius:8px;background:#fff;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#iabModal .r{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#iabModal button{border:0;border-radius:99px;padding:10px 18px;font:600 14px var(--sans);cursor:pointer}
+</style>
+<script>
+(function(){
+ var ua=navigator.userAgent||'';
+ if(!/Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\//i.test(ua))return;
+ var android=/Android/i.test(ua),nm=android?'Chrome':'Safari';
+ document.documentElement.classList.add('iab');
+ function ls(k){try{return localStorage.getItem(k)||''}catch(e){return''}}
+
+ // Buka halaman yang sama di Chrome, sambil membawa kode akses & riwayat pembelian
+ function chromeUrl(){
+  var q=new URLSearchParams(location.search);
+  if(ls('did'))q.set('iabdid',ls('did'));
+  if(ls('ac')){q.set('iabac',ls('ac'));if(ls('acp'))q.set('iabacp',ls('acp'))}
+  if(ls('my')&&ls('my')!='[]')q.set('iabmy',ls('my'));
+  if(location.hash.length>1)q.set('iabh',location.hash.slice(1));
+  var s=q.toString();return location.host+location.pathname+(s?'?'+s:'');
+ }
+ function info(t,title){if(window.Swal)Swal.fire({icon:'info',title:title||'Info',text:t,confirmButtonText:'OK',confirmButtonColor:'#1E2D33'});else alert(t)}
+ function bukaChrome(){
+  if(android)location.href='intent://'+chromeUrl()+'#Intent;scheme=https;package=com.android.chrome;end';
+  else info('Tap ikon ⋯ di pojok kanan atas, lalu pilih "Buka di browser eksternal".','Buka di Safari');
+ }
+ window.bukaChrome=bukaChrome;
+
+ // 1. Banner di paling atas halaman
+ var bar=document.createElement('div');bar.id='iabBar';
+ bar.innerHTML='<span>Agar simpan &amp; cetak polaroid lancar, buka halaman ini di '+nm+'.</span><button type="button" id="iabGo">Buka di '+nm+'</button><button type="button" class="ix" aria-label="Tutup">✕</button>';
+ document.body.insertBefore(bar,document.body.firstChild);
+ bar.querySelector('#iabGo').onclick=bukaChrome;
+ bar.querySelector('.ix').onclick=function(){bar.remove();window.ScrollTrigger&&ScrollTrigger.refresh()};
+ window.ScrollTrigger&&ScrollTrigger.refresh();
+
+ // Android: coba pindah otomatis ke Chrome sekali per kunjungan
+ if(android){try{if(!sessionStorage.iabgo){sessionStorage.iabgo=1;setTimeout(bukaChrome,700)}}catch(e){}}
+
+ // 2. "Simpan ke perangkat" -> tampilkan foto untuk ditekan lama
+ var md=document.createElement('div');md.id='iabModal';md.setAttribute('data-lenis-prevent','');
+ md.innerHTML='<b style="font-size:16px">Tekan lama foto di bawah, lalu pilih "Simpan gambar"</b><img id="iabImg" alt="Hasil foto KOELSTUDIO"><small style="opacity:.8">Kalau pilihan simpan tidak muncul, tekan Buka di '+nm+' lalu simpan lagi di sana (kode aksesmu ikut terbawa).</small><div class="r"><button type="button" id="iabGo2" style="background:#72A6B7;color:#1E2D33">Buka di '+nm+'</button><button type="button" id="iabX" style="background:#fff;color:#1E2D33">Tutup</button></div>';
+ document.body.appendChild(md);
+ md.querySelector('#iabGo2').onclick=bukaChrome;
+ md.querySelector('#iabX').onclick=function(){md.classList.remove('on')};
+ function show(src){var im=md.querySelector('#iabImg');im.removeAttribute('src');md.classList.add('on');
+  if(/^blob:/.test(src)){fetch(src).then(function(r){return r.blob()}).then(function(b){var fr=new FileReader();fr.onload=function(){im.src=fr.result};fr.readAsDataURL(b)}).catch(function(){im.src=src})}
+  else im.src=src}
+ var oc=HTMLAnchorElement.prototype.click;
+ HTMLAnchorElement.prototype.click=function(){if(this.hasAttribute('download')&&this.href){show(this.href);return}return oc.apply(this,arguments)};
+
+ // 3. Tombol download & "Cetak" diklik langsung
+ function cetakInfo(){var t='Fitur cetak tidak didukung di browser Instagram/TikTok. Buka di '+nm+' untuk mencetak?';
+  if(typeof ask=='function')ask(t,{title:'Cetak belum tersedia',icon:'info',ok:'Buka di '+nm,no:'Nanti'}).then(function(y){y&&bukaChrome()});
+  else if(confirm(t))bukaChrome()}
+ document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest||t.closest('#iabBar,#iabModal'))return;
+  var a=t.closest('a[download]');if(a&&a.href){e.preventDefault();e.stopPropagation();show(a.href);return}
+  var b=t.closest('button');if(b&&/cetak/i.test(b.textContent)){e.preventDefault();e.stopPropagation();cetakInfo()}
+ },true);
+ window.print=cetakInfo;
+})();
+</script>  
 </body>
 </html>
