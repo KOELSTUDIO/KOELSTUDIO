@@ -262,3 +262,27 @@ const _pbR2=pbR;pbR=function(){_pbR2();mkTab('pbbox')};
 /* ---------- Kotak "Akses terkunci" Photobooth & CV: ukuran mengikuti Polaroid ----------
    (aturan ukuran HP di atas sengaja tidak berlaku untuk .lk, jadi tombol & input
     memakai gaya bawaan yang sama dengan kotak Polaroid) */
+
+/* ---------- v4: paksa ukuran kotak terkunci Photobooth & CV = Polaroid ----------
+   Menyalin ukuran asli (font, padding, tinggi, lebar, sudut) dari kotak Polaroid
+   langsung di browser, jadi CSS lain di index.html tidak bisa menimpanya. */
+document.head.insertAdjacentHTML('beforeend',`<style>
+#pbbox .lk,#cvbox .lk{max-width:440px}
+#pbbox .lk .btn,#cvbox .lk .btn{display:inline-block!important;width:auto!important;min-height:0!important}
+#pbbox .lk input,#cvbox .lk input{width:100%!important;box-sizing:border-box!important}
+</style>`);
+const LKP=['font-size','font-weight','font-family','line-height','padding','height','min-height','border-radius','margin','letter-spacing','box-sizing'];
+function lkCopy(src,dst,extra){if(!src||!dst)return;const cs=getComputedStyle(src);LKP.forEach(p=>dst.style.setProperty(p,cs.getPropertyValue(p),'important'));if(extra)for(const k in extra)dst.style.setProperty(k,extra[k],'important')}
+function lkMatch(){const ac=document.querySelector('#mkbox #ac');if(!ac)return;ac.placeholder='Masukkan kode akses';
+ const src=ac.closest('.row')||ac.parentElement,sw=Math.round(src.getBoundingClientRect().width);
+ const sb=[...src.querySelectorAll('.btn')],sIn=src.querySelector('input'),sLb=src.querySelector('label'),sP=src.querySelector('p'),
+  sMain=sb.find(b=>b.classList.contains('gold'))||sb[0],sSec=sb.find(b=>b!==sMain)||sb[1]||sb[0];
+ ['#pbbox','#cvbox'].forEach(id=>{const r=document.querySelector(id+' .lk');if(!r)return;
+  lkCopy(src,r,{width:'100%','max-width':(sw||440)+'px'});
+  lkCopy(sIn,r.querySelector('input'),{width:'100%'});lkCopy(sLb,r.querySelector('label'));lkCopy(sP,r.querySelector('p'));
+  r.querySelectorAll('.btn').forEach(b=>lkCopy(b.classList.contains('gold')?sMain:sSec,b,{display:'inline-block',width:'auto'}))})}
+const _axLock4=axLock;axLock=function(a){_axLock4(a);requestAnimationFrame(lkMatch)};
+const _mkR4=mkRender;mkRender=function(){_mkR4();requestAnimationFrame(lkMatch)};
+window.addEventListener('resize',()=>requestAnimationFrame(lkMatch));
+window.addEventListener('load',()=>setTimeout(lkMatch,300));
+console.log('koel-addon v5 aktif');
