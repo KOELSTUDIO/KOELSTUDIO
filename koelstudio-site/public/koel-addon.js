@@ -307,3 +307,10 @@ const _cvR6=cvR;cvR=function(){_cvR6();
  const sg=$('#sgc');if(sg&&!sg.dataset.h){sg.dataset.h=1;sg.insertAdjacentHTML('beforebegin','<p class="hint">Coret langsung di kotak putih ini, tanda tangan otomatis muncul di CV. Tidak wajib upload.</p>')}
  requestAnimationFrame(cvD)};
 console.log('koel-addon v6 aktif');
+
+/* ---------- v7: label selalu di baris sendiri (mis. "Nama lengkap" setelah tombol foto) ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+#cvbox .fmp label,#pbbox .fmp label{display:block}
+#cvbox .fmp .btn+label,#pbbox .fmp .btn+label{margin-top:16px}
+</style>`);
+console.log('koel-addon v7 aktif');
