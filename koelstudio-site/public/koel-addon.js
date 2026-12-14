@@ -369,3 +369,12 @@ window.addEventListener('resize',cvFit);window.addEventListener('orientationchan
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.mtabs'))setTimeout(cvFit,50)});
 if(window.ResizeObserver){let ro=null;new MutationObserver(()=>{const b=$('#cvbox');if(b&&!ro){ro=new ResizeObserver(()=>cvFit());ro.observe(b)}}).observe(document.body,{childList:true,subtree:true})}
 console.log('koel-addon v10 aktif');
+
+/* ---------- v11: jarak antar tombol CV (tanda tangan, unduh, foto) supaya tidak menempel ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+#cvbox button[onclick^="sgUp"],#cvbox button[onclick^="CVD.sig=''"],
+#cvbox button[onclick^="pick(u=>{CVD.photo"],#cvbox button[onclick^="CVD.photo=''"]{margin:6px 8px 6px 0!important}
+#cvbox button[onclick^="cvDl"]{margin:8px 8px 8px 0!important}
+#cvbox button[onclick^="cvDl('png')"]{margin-top:14px!important}
+</style>`);
+console.log('koel-addon v11 aktif');
