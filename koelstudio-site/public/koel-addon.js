@@ -89,7 +89,7 @@ const axSave=a=>{try{localStorage[a.k+'c']=a.code;localStorage[a.k+'p']=a.pid}ca
 const axClear=a=>{a.code='';a.pid='';a.exp=0;try{localStorage.removeItem(a.k+'c');localStorage.removeItem(a.k+'p')}catch(e){}};
 const axHead=a=>`<div class="row"><span style="color:var(--gold)">● Akses aktif</span> · ${esc(P(a.pid)?.n)} <b id="lf${a.k}" style="margin-left:6px;color:var(--acc-d)"></b><br><button class="btn g" onclick="contact()">Hubungi Admin</button><button class="btn g" onclick="axOut('${a.k}')">Keluar</button></div>`;
 function axR(a){if(!$(a.box))return;if(P(a.pid)?.t!=a.t){axLock(a);return}a.k=='pb'?pbR():cvR()}
-function axLock(a){$(a.box).innerHTML=`<div class="row" style="max-width:440px"><span class="tag">Akses terkunci</span><label>Kode akses ${a.nm}</label><input id="ax${a.k}" placeholder="Masukkan kode akses" onkeydown="if(event.key=='Enter')axGo('${a.k}')"><button class="btn gold" onclick="axGo('${a.k}')">Buka Akses</button> <button class="btn g" onclick="axMy('${a.k}')">Lihat kode saya</button><p style="margin:10px 0 6px">Belum punya kode? <a href="#produk" style="color:var(--gold)" onclick="flt='${a.t}';renderProds()">Bayar & beli akses</a></p><button class="btn g" onclick="contact()">Hubungi Admin</button></div>`}
+function axLock(a){$(a.box).innerHTML=`<div class="row lk"><span class="tag">Akses terkunci</span><label>Kode akses ${a.nm}</label><input id="ax${a.k}" placeholder="Masukkan kode akses" onkeydown="if(event.key=='Enter')axGo('${a.k}')"><button class="btn gold" onclick="axGo('${a.k}')">Buka Akses</button> <button class="btn g" onclick="axMy('${a.k}')">Lihat kode saya</button><p style="margin:10px 0 6px">Belum punya kode? <a href="#produk" style="color:var(--gold)" onclick="flt='${a.t}';renderProds()">Bayar & beli akses</a></p><button class="btn g" onclick="contact()">Hubungi Admin</button></div>`}
 /* kode salah tempat: server yang memeriksa jenis kode (want) sebelum timer & kunci perangkat berjalan */
 const TNM={pol:'polaroid',tpl:'polaroid',pb:'Photobooth',cv:'CV',inv:'undangan'};
 const axWrong=(t,nm)=>say('Kode akses '+(TNM[t]||'ini')+' tidak dapat digunakan di '+nm+'.','warning','Kode tidak cocok');
@@ -258,3 +258,16 @@ function mkTab(id){const b=$('#'+id),mk=b&&b.querySelector('.mk');if(!mk)return;
  mkTb(id,TB[id],1)}
 const _cvR2=cvR;cvR=function(){_cvR2();mkTab('cvbox')};
 const _pbR2=pbR;pbR=function(){_pbR2();mkTab('pbbox')};
+
+/* ---------- Kotak "Akses terkunci" seragam: Polaroid, Photobooth, CV ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+#mkbox .lk,#pbbox .lk,#cvbox .lk{max-width:440px;padding:18px}
+#mkbox .lk .tag,#pbbox .lk .tag,#cvbox .lk .tag{margin-bottom:12px}
+#mkbox .lk input,#pbbox .lk input,#cvbox .lk input{font-size:16px;padding:12px;margin:6px 0 14px}
+#mkbox .lk .btn,#pbbox .lk .btn,#cvbox .lk .btn{display:block;width:100%;min-height:46px;margin:0 0 10px;padding:12px 18px;font-size:14px;text-align:center}
+#mkbox .lk #vc{display:block!important}
+#mkbox .lk p,#pbbox .lk p,#cvbox .lk p{margin:6px 0 14px;font-size:14px}
+</style>`);
+const _mkR3=mkRender;mkRender=function(){_mkR3();const r=$('#mkbox>.row');
+ if(r&&r.querySelector('.tag')&&!r.querySelector('.mk')){r.classList.add('lk');r.removeAttribute('style');
+  const l=r.querySelector('label'),i=r.querySelector('input');if(l)l.textContent='Kode akses Polaroid';if(i)i.placeholder='Masukkan kode akses'}};
