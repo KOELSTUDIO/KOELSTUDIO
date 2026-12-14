@@ -38,12 +38,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .mtabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 #pbbox.v-p .fmp,#cvbox.v-p .fmp{display:none}
 #pbbox.v-f .pvp,#cvbox.v-f .pvp{display:none}
-#pbbox input,#pbbox select,#pbbox textarea,#cvbox input,#cvbox select,#cvbox textarea{font-size:16px;padding:12px}
+#pbbox>:not(.lk) input,#pbbox>:not(.lk) select,#pbbox>:not(.lk) textarea,#cvbox>:not(.lk) input,#cvbox>:not(.lk) select,#cvbox>:not(.lk) textarea{font-size:16px;padding:12px}
 #cvbox textarea{min-height:96px}
-#pbbox .row,#cvbox .row{padding:12px}
-#pbbox .btn,#cvbox .btn{min-height:44px}
+#pbbox .row:not(.lk),#cvbox .row:not(.lk){padding:12px}
+#pbbox>:not(.lk) .btn,#cvbox>:not(.lk) .btn{min-height:44px}
 #pbbox .cl button,#pbbox .sz button,#cvbox .cl button{padding:10px 12px;font-size:13px}
-#cvbox .row .btn{width:100%;margin:6px 0 0}
+#cvbox .mk .row .btn{width:100%;margin:6px 0 0}
 }
 </style>`);
 
@@ -259,15 +259,6 @@ function mkTab(id){const b=$('#'+id),mk=b&&b.querySelector('.mk');if(!mk)return;
 const _cvR2=cvR;cvR=function(){_cvR2();mkTab('cvbox')};
 const _pbR2=pbR;pbR=function(){_pbR2();mkTab('pbbox')};
 
-/* ---------- Kotak "Akses terkunci" seragam: Polaroid, Photobooth, CV ---------- */
-document.head.insertAdjacentHTML('beforeend',`<style>
-#mkbox .lk,#pbbox .lk,#cvbox .lk{max-width:440px;padding:18px}
-#mkbox .lk .tag,#pbbox .lk .tag,#cvbox .lk .tag{margin-bottom:12px}
-#mkbox .lk input,#pbbox .lk input,#cvbox .lk input{font-size:16px;padding:12px;margin:6px 0 14px}
-#mkbox .lk .btn,#pbbox .lk .btn,#cvbox .lk .btn{display:block;width:100%;min-height:46px;margin:0 0 10px;padding:12px 18px;font-size:14px;text-align:center}
-#mkbox .lk #vc{display:block!important}
-#mkbox .lk p,#pbbox .lk p,#cvbox .lk p{margin:6px 0 14px;font-size:14px}
-</style>`);
-const _mkR3=mkRender;mkRender=function(){_mkR3();const r=$('#mkbox>.row');
- if(r&&r.querySelector('.tag')&&!r.querySelector('.mk')){r.classList.add('lk');r.removeAttribute('style');
-  const l=r.querySelector('label'),i=r.querySelector('input');if(l)l.textContent='Kode akses Polaroid';if(i)i.placeholder='Masukkan kode akses'}};
+/* ---------- Kotak "Akses terkunci" Photobooth & CV: ukuran mengikuti Polaroid ----------
+   (aturan ukuran HP di atas sengaja tidak berlaku untuk .lk, jadi tombol & input
+    memakai gaya bawaan yang sama dengan kotak Polaroid) */
