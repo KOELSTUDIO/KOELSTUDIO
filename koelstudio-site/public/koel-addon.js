@@ -286,3 +286,24 @@ const _mkR4=mkRender;mkRender=function(){_mkR4();requestAnimationFrame(lkMatch)}
 window.addEventListener('resize',()=>requestAnimationFrame(lkMatch));
 window.addEventListener('load',()=>setTimeout(lkMatch,300));
 console.log('koel-addon v5 aktif');
+
+/* ---------- v6: pratinjau CV pas di layar HP + petunjuk isian ----------
+   Penyebab pratinjau kebesaran: kolom grid ikut melebar 794px (lebar A4),
+   jadi skala dihitung 1. min-width:0 membuat kolom ikut lebar layar. */
+document.head.insertAdjacentHTML('beforeend',`<style>
+#cvbox .mk>*,#pbbox .mk>*{min-width:0}
+#cvw{max-width:100%}
+#cvbox .hint{font-size:12px;color:var(--mut);margin:-2px 0 8px}
+</style>`);
+const _cvD6=cvD;cvD=function(){_cvD6();const w=$('#cvw'),p=$('#cvp');if(!w||!p||!w.clientWidth)return;
+ const s=Math.min(1,w.clientWidth/794);p.style.transform=`scale(${s})`;w.style.height=p.offsetHeight*s+'px'};
+const _mkTb6=mkTb;mkTb=function(id,t,q){_mkTb6(id,t,q);requestAnimationFrame(()=>id=='cvbox'?cvD():pbD())};
+const CVH={skills:['Contoh: Microsoft Office, Komunikasi, Desain Canva','Tampil sebagai label keahlian di CV. Pisahkan tiap keahlian dengan koma.'],
+ oth:['Contoh: Sertifikat TOEFL 550 (2023)\nAnggota OSIS 2016 – 2017','Tampil di bagian "Sertifikat / Organisasi / Lainnya". Satu baris per poin.'],
+ city:['Contoh: Medan, 14 Desember 2026','Ditulis di atas tanda tangan, di bagian bawah CV.']};
+const _cvR6=cvR;cvR=function(){_cvR6();
+ document.querySelectorAll('#cvbox .fmp input,#cvbox .fmp textarea').forEach(el=>{const m=(el.getAttribute('oninput')||'').match(/^CVD\.(\w+)=/);const h=m&&CVH[m[1]];
+  if(h&&!el.dataset.h){el.dataset.h=1;el.placeholder=h[0];el.insertAdjacentHTML('afterend',`<p class="hint">${h[1]}</p>`)}});
+ const sg=$('#sgc');if(sg&&!sg.dataset.h){sg.dataset.h=1;sg.insertAdjacentHTML('beforebegin','<p class="hint">Coret langsung di kotak putih ini, tanda tangan otomatis muncul di CV. Tidak wajib upload.</p>')}
+ requestAnimationFrame(cvD)};
+console.log('koel-addon v6 aktif');
