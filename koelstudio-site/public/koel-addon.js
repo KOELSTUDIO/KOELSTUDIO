@@ -378,3 +378,14 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #cvbox button[onclick^="cvDl('png')"]{margin-top:14px!important}
 </style>`);
 console.log('koel-addon v11 aktif');
+
+
+/* ---------- v12: "Lihat kode saya" di Polaroid Maker hanya menampilkan kode Polaroid ----------
+   (kode Photobooth & CV tetap muncul di bagiannya masing-masing) */
+const isPolCode=c=>{const o=my().find(x=>x.inv==c.inv),t=o&&P(o.pid)?.t;return t=='pol'||t=='tpl'};
+const polActive=()=>MYC.filter(c=>(!c.until||c.until>Date.now())&&isPolCode(c));
+const _mcLoad12=mcLoad;mcLoad=async function(){await _mcLoad12();const b=$('#vc');if(b)b.style.display=polActive().length?'':'none'};
+showMyCode=function(){const l=polActive();
+ if(!l.length)return say('Tidak ada kode aktif untuk Polaroid. Kalau waktu habis, hubungi admin.','info','Kode tidak tersedia');
+ openM(`<h2>Kode saya</h2>${l.map(c=>`<div class="row"><b>${esc(c.item)}</b> · ${esc(c.inv)}<br><b style="font-size:22px;color:var(--acc-d)">${esc(c.code)}</b><br><button class="btn gold" onclick="useCode('${esc(c.code)}')">Pakai kode ini</button></div>`).join('')}`)};
+console.log('koel-addon v12 aktif');
