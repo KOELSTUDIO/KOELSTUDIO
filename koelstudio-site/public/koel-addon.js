@@ -310,7 +310,43 @@ console.log('koel-addon v6 aktif');
 
 /* ---------- v7: label selalu di baris sendiri (mis. "Nama lengkap" setelah tombol foto) ---------- */
 document.head.insertAdjacentHTML('beforeend',`<style>
-#cvbox .fmp label,#pbbox .fmp label{display:block}
-#cvbox .fmp .btn+label,#pbbox .fmp .btn+label{margin-top:16px}
+#cvbox label,#pbbox label{display:block!important}
+#cvbox .btn+label,#pbbox .btn+label{margin-top:16px!important}
 </style>`);
 console.log('koel-addon v7 aktif');
+
+/* ---------- v8: pratinjau CV pasti muat di layar + bisa digeser ----------
+   Skala dihitung dari lebar kotak #cvbox (selalu selebar layar), bukan dari kolom
+   pratinjau. Kalau tetap kelebihan, pratinjau bisa digeser (overflow:auto). */
+document.head.insertAdjacentHTML('beforeend',`<style>
+#cvbox .mk{min-width:0;max-width:100%}
+#cvbox .mk>*{min-width:0!important;max-width:100%!important}
+#cvw{width:100%!important;max-width:100%!important;overflow:auto!important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}
+</style>`);
+cvD=function(){const w=$('#cvw'),p=$('#cvp'),bx=$('#cvbox');if(!p)return;p.innerHTML=cvHTML(CVD);
+ const W=Math.min(w.clientWidth||9999,bx?bx.clientWidth:9999);if(!W||W==9999)return;
+ const s=Math.min(1,W/794);p.style.transform=`scale(${s})`;p.style.transformOrigin='0 0';
+ w.style.height=Math.ceil(p.offsetHeight*s)+'px';w.style.width=Math.ceil(794*s)+'px'};
+
+
+/* ---------- v9: tombol "Salin" untuk kode akses di Dashboard Admin ----------
+   Setiap kode akses (mis. AK-7F3K9Q) yang tampil di Admin otomatis diberi tombol Salin,
+   baik di teks pesanan maupun di kolom input setelah membuat kode. */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.cpb{display:inline-block;margin-left:6px;padding:3px 10px;border-radius:99px;border:1px solid var(--acc,#3E7386);background:#fff;color:var(--acc-d,#2c5563);font:600 12px var(--sans,Arial);cursor:pointer;vertical-align:middle;white-space:nowrap}
+.cpb.ok{background:var(--acc,#3E7386);color:#fff}
+</style>`);
+const CODE_RE=/\b(?!INV)[A-Z]{2,5}-(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*\d)[A-Z0-9]{4,12}\b/g;
+async function cpCode(b,c){try{await navigator.clipboard.writeText(c)}catch(e){const t=document.createElement('textarea');t.value=c;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
+ b.textContent='✓ Tersalin';b.classList.add('ok');setTimeout(()=>{b.textContent='Salin';b.classList.remove('ok')},1500)}
+const cpBtn=c=>{const b=document.createElement('button');b.type='button';b.className='cpb';b.textContent='Salin';b.onclick=e=>{e.preventDefault();e.stopPropagation();cpCode(b,c)};return b};
+function cpScan(root){if(!root)return;
+ const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest('.cpb,.cpw,script,style,button,option,textarea,select'))return 2;CODE_RE.lastIndex=0;return CODE_RE.test(n.nodeValue)?1:2}});
+ const ns=[];while(tw.nextNode())ns.push(tw.currentNode);
+ ns.forEach(n=>{const f=document.createDocumentFragment();let last=0,m;const v=n.nodeValue;CODE_RE.lastIndex=0;
+  while((m=CODE_RE.exec(v))){f.append(v.slice(last,m.index));const w=document.createElement('span');w.className='cpw';w.textContent=m[0];w.append(cpBtn(m[0]));f.append(w);last=m.index+m[0].length}
+  f.append(v.slice(last));n.replaceWith(f)});
+ root.querySelectorAll('input').forEach(i=>{CODE_RE.lastIndex=0;const v=(i.value||'').trim();
+  if(i.nextElementSibling?.classList.contains('cpb'))return;if(v&&CODE_RE.test(v)){const b=cpBtn('');b.onclick=e=>{e.preventDefault();cpCode(b,i.value.trim())};i.after(b)}})}
+let cpT=0;new MutationObserver(()=>{clearTimeout(cpT);cpT=setTimeout(()=>{const ab=document.getElementById('ab');if(ab)cpScan(ab)},120)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+console.log('koel-addon v9 aktif');
