@@ -349,4 +349,23 @@ function cpScan(root){if(!root)return;
  root.querySelectorAll('input').forEach(i=>{CODE_RE.lastIndex=0;const v=(i.value||'').trim();
   if(i.nextElementSibling?.classList.contains('cpb'))return;if(v&&CODE_RE.test(v)){const b=cpBtn('');b.onclick=e=>{e.preventDefault();cpCode(b,i.value.trim())};i.after(b)}})}
 let cpT=0;new MutationObserver(()=>{clearTimeout(cpT);cpT=setTimeout(()=>{const ab=document.getElementById('ab');if(ab)cpScan(ab)},120)}).observe(document.body,{childList:true,subtree:true,characterData:true});
-console.log('koel-addon v9 aktif');
+
+
+/* ---------- v10: pratinjau CV di HP — skala dari lebar layar + bebas dari Lenis ----------
+   Lenis (smooth scroll) menahan sentuhan, jadi pratinjau diberi data-lenis-prevent.
+   Skala dihitung dari lebar layar HP langsung, lalu dicek ulang tiap ada perubahan ukuran. */
+document.head.insertAdjacentHTML('beforeend',`<style>
+#cvw{position:relative;margin:0 auto}
+#cvp{position:absolute;left:0;top:0}
+</style>`);
+function cvFit(){const w=$('#cvw'),p=$('#cvp'),bx=$('#cvbox');if(!w||!p||!bx)return;
+ w.setAttribute('data-lenis-prevent','');
+ const r=bx.getBoundingClientRect(),avail=Math.min(bx.clientWidth||innerWidth,innerWidth-Math.max(0,r.left)*2,document.documentElement.clientWidth-Math.max(0,r.left)*2);
+ if(avail<=0)return;const s=Math.min(1,avail/794);
+ p.style.setProperty('transform',`scale(${s})`,'important');p.style.transformOrigin='0 0';
+ w.style.setProperty('width',Math.floor(794*s)+'px','important');w.style.setProperty('height',Math.ceil(p.scrollHeight*s)+'px','important');w.style.setProperty('overflow','hidden','important')}
+const _cvD10=cvD;cvD=function(){_cvD10();cvFit();requestAnimationFrame(cvFit)};
+window.addEventListener('resize',cvFit);window.addEventListener('orientationchange',()=>setTimeout(cvFit,300));
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.mtabs'))setTimeout(cvFit,50)});
+if(window.ResizeObserver){let ro=null;new MutationObserver(()=>{const b=$('#cvbox');if(b&&!ro){ro=new ResizeObserver(()=>cvFit());ro.observe(b)}}).observe(document.body,{childList:true,subtree:true})}
+console.log('koel-addon v10 aktif');
