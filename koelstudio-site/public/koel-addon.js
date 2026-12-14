@@ -1,4 +1,4 @@
-/* ===== KOELSTUDIO ADD-ON v2: Photobooth · CV Maker · Preview slider · Panduan · Album 4/halaman · Cari pesanan =====
+/* ===== KOELSTUDIO ADD-ON v3: Photobooth (tanpa waktu) · CV Maker (40 menit) · Editor ramah HP · Preview slider · Panduan · Album 4/halaman · Cari pesanan =====
    Pasang SETELAH script utama:  <script src="koel-addon.js"></script>  (sebelum </body>) */
 
 /* ---------- CSS ---------- */
@@ -29,6 +29,22 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .pva{position:absolute;top:40%;z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);cursor:pointer;font-size:20px;box-shadow:var(--sh)}.pva:first-child{left:-6px}.pva:last-child{right:-6px}
 /* album 4 per halaman */
 #agrid{grid-template-columns:repeat(4,1fr)}@media(max-width:700px){#agrid{grid-template-columns:repeat(2,1fr)}}
+/* ===== Editor ramah HP: tab Isi / Pratinjau (CV & Photobooth) ===== */
+.mtabs{display:none}
+#pbbox,#cvbox{scroll-margin-top:90px}
+@media(max-width:700px){
+.mtabs{display:flex;gap:6px;position:sticky;top:72px;z-index:6;background:var(--bg);padding:8px 0;margin-bottom:8px}
+.mtabs button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;font:600 14px var(--sans);color:var(--ink);cursor:pointer}
+.mtabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#pbbox.v-p .fmp,#cvbox.v-p .fmp{display:none}
+#pbbox.v-f .pvp,#cvbox.v-f .pvp{display:none}
+#pbbox input,#pbbox select,#pbbox textarea,#cvbox input,#cvbox select,#cvbox textarea{font-size:16px;padding:12px}
+#cvbox textarea{min-height:96px}
+#pbbox .row,#cvbox .row{padding:12px}
+#pbbox .btn,#cvbox .btn{min-height:44px}
+#pbbox .cl button,#pbbox .sz button,#cvbox .cl button{padding:10px 12px;font-size:13px}
+#cvbox .row .btn{width:100%;margin:6px 0 0}
+}
 </style>`);
 
 /* ---------- Sisipkan bagian halaman ---------- */
@@ -52,8 +68,8 @@ function pvGo(d){$('#pvs').scrollBy({left:d*300,behavior:'smooth'})}
 
 /* ---------- PANDUAN: tombol yang bisa dibuka ---------- */
 const GD={pol:['Panduan Polaroid',[['1 · PILIH','Pilih polaroid (warna default) atau polaroid custom, klik produk lalu checkout.'],['2 · BAYAR','Pilih metode (QRIS/DANA/OVO/SeaBank), klik tombol WhatsApp, invoice terkirim otomatis.'],['3 · KIRIM BUKTI','Transfer lalu kirim bukti ke WA. Admin memverifikasi.'],['4 · KODE AKSES','Admin mengirim kode akses. Masukkan di Polaroid Maker. Kode hanya membuka produk yang kamu beli.'],['5 · UPLOAD FOTO','Tambahkan fotomu ke polaroid.'],['6 · SIMPAN','Pilih Otomatis, Utuh, atau Manual agar foto tidak terpotong. Simpan HD atau cetak langsung sebelum waktu 10 menit habis.']]],
- pb:['Panduan Photobooth',[['1 · PILIH LAYOUT','Pilih produk Photobooth sesuai layout yang kamu mau (strip, grid, vintage, korean), lalu checkout.'],['2 · BAYAR','Pilih metode pembayaran, klik tombol WhatsApp, invoice terkirim otomatis.'],['3 · KIRIM BUKTI','Transfer lalu kirim bukti ke WA. Admin memverifikasi dan mengirim kode akses.'],['4 · BUKA MAKER','Masukkan kode di Photobooth Maker. Akses 10 menit dan hanya untuk 1 perangkat.'],['5 · ATUR','Pilih warna, atur ukuran, upload foto tiap bingkai, tambah teks dan stiker.'],['6 · SIMPAN','Simpan HD, cetak langsung, atau bagikan ke Album sebelum waktu habis.']]],
- cv:['Panduan CV',[['1 · PILIH TEMPLATE','Pilih produk CV sesuai template yang kamu suka, lalu checkout.'],['2 · BAYAR','Pilih metode pembayaran, klik tombol WhatsApp, invoice terkirim otomatis.'],['3 · KIRIM BUKTI','Transfer lalu kirim bukti ke WA. Admin memverifikasi dan mengirim kode akses.'],['4 · ISI CV','Masukkan kode di CV Maker, lalu ketik data diri, pengalaman, pendidikan, dan keahlian. Tambahkan foto bila perlu.'],['5 · TANDA TANGAN','Gambar langsung dengan jari atau upload foto tanda tangan (otomatis transparan).'],['6 · UNDUH','Unduh sebagai gambar PNG di HP atau langsung PDF.']]]};
+ pb:['Panduan Photobooth',[['1 · PILIH LAYOUT','Pilih produk Photobooth sesuai layout yang kamu mau (strip, grid, vintage, korean), lalu checkout.'],['2 · BAYAR','Pilih metode pembayaran, klik tombol WhatsApp, invoice terkirim otomatis.'],['3 · KIRIM BUKTI','Transfer lalu kirim bukti ke WA. Admin memverifikasi dan mengirim kode akses.'],['4 · BUKA MAKER','Masukkan kode di Photobooth Maker. Akses tanpa batas waktu, tapi hanya untuk 1 perangkat. Ganti perangkat? Hubungi admin untuk reset.'],['5 · ATUR','Pilih warna, atur ukuran, upload foto tiap bingkai, tambah teks dan stiker.'],['6 · SIMPAN','Simpan HD, cetak langsung, atau bagikan ke Album kapan saja.']]],
+ cv:['Panduan CV',[['1 · PILIH TEMPLATE','Pilih produk CV sesuai template yang kamu suka, lalu checkout.'],['2 · BAYAR','Pilih metode pembayaran, klik tombol WhatsApp, invoice terkirim otomatis.'],['3 · KIRIM BUKTI','Transfer lalu kirim bukti ke WA. Admin memverifikasi dan mengirim kode akses.'],['4 · ISI CV','Masukkan kode di CV Maker (akses 40 menit, hanya 1 perangkat), lalu ketik data diri, pengalaman, pendidikan, dan keahlian. Di HP, pakai tab Isi / Edit dan Pratinjau.'],['5 · TANDA TANGAN','Gambar langsung dengan jari atau upload foto tanda tangan (otomatis transparan).'],['6 · UNDUH','Unduh sebagai PNG di HP atau PDF sebelum waktu 40 menit habis.']]]};
 let gdK='';
 {const w=$('#panduan .wrap');w.querySelector('.steps').remove();w.insertAdjacentHTML('beforeend',`<div class="flt" id="gdb">${Object.entries(GD).map(([k,v])=>`<button id="gd${k}" onclick="gdTog('${k}')">${v[0]}</button>`).join('')}</div><div id="gdc"></div>`)}
 function gdTog(k){gdK=gdK==k?'':k;Object.keys(GD).forEach(x=>$('#gd'+x).classList.toggle('on',x==gdK));const c=$('#gdc');c.innerHTML=gdK?`<div class="steps">${GD[k][1].map(s=>`<div><b>${s[0]}</b><br>${s[1]}</div>`).join('')}</div>`:'';if(gdK)gsap.from('#gdc',{opacity:0,y:16,duration:.4})}
@@ -84,7 +100,7 @@ async function axMy(k){const a=AX[k],m=my();if(!m.length)return say('Belum ada p
  try{const l=(await api('mycode',{invs:m.map(x=>x.inv),did:DID})).codes.filter(c=>{const o=m.find(x=>x.inv==c.inv);return o&&P(o.pid)?.t==a.t&&(!c.left||c.left>0)});
   if(!l.length)return say('Tidak ada kode aktif untuk '+a.nm+'. Jika waktu habis, hubungi admin.','info','Kode tidak tersedia');
   openM(`<h2>Kode saya</h2>${l.map(c=>`<div class="row"><b>${esc(c.item)}</b> · ${esc(c.inv)}<br><b style="font-size:22px;color:var(--acc-d)">${esc(c.code)}</b><br><button class="btn gold" onclick="closeM();axGo('${k}','${esc(c.code)}')">Pakai kode ini</button></div>`).join('')}`)}catch(e){alert(e.message)}}
-async function axOut(k){const a=AX[k];if(!await ask(a.k=='pb'?'Kamu keluar dari Photobooth Maker. Kode tetap bisa dibuka lagi lewat Lihat kode saya, tapi hitungan waktu 10 menit tetap berjalan. Pastikan hasil sudah disimpan.':'Kamu keluar dari CV Maker. Pastikan CV sudah diunduh.',{title:'Keluar dari '+a.nm+' Maker?',ok:'Ya, keluar',no:'Batal'}))return;
+async function axOut(k){const a=AX[k];if(!await ask(a.k=='pb'?'Kamu keluar dari Photobooth Maker. Kode tetap bisa dibuka lagi lewat Lihat kode saya. Pastikan hasil sudah disimpan.':'Kamu keluar dari CV Maker. Kode bisa dibuka lagi lewat Lihat kode saya, tapi hitungan waktu 40 menit tetap berjalan. Pastikan CV sudah diunduh.',{title:'Keluar dari '+a.nm+' Maker?',ok:'Ya, keluar',no:'Batal'}))return;
  axClear(a);if(k=='pb'){pb.imgs=[];pb.stk=[]}axR(a)}
 setInterval(()=>{for(const a of [AX.pb,AX.cv]){if(!a.exp)continue;const ms=a.exp-Date.now(),e=$('#lf'+a.k);
  if(ms<=0){axClear(a);axR(a);say('Waktu akses '+a.nm+' sudah habis. '+(typeof THX!='undefined'?THX:''),'info','Waktu akses habis');continue}
@@ -92,8 +108,7 @@ setInterval(()=>{for(const a of [AX.pb,AX.cv]){if(!a.exp)continue;const ms=a.exp
 let axDone=0;
 function axInit(){if(axDone)return;axDone=1;[AX.pb,AX.cv].forEach(a=>{if(a.code)api('verify',{code:a.code,did:DID}).then(r=>{a.pid=r.pid;a.exp=r.left?Date.now()+r.left:0;axSave(a);axR(a)}).catch(e=>{say(e.message,'warning','Akses ditutup');axClear(a);axR(a)});else axR(a)})}
 
-/* ---------- Polaroid basic: hanya 10 menit, tanpa klaim tambahan ---------- */
-// teks "claim pembelian pertama / +5 menit" diganti ucapan terima kasih (penggantinya ada di say() pada index.html)
+/* ---------- Polaroid basic: 10 menit, tanpa klaim tambahan ---------- */
 const _say=say;say=function(t,i,ti){return _say(t,i,ti)};
 const _mkR=mkRender;mkRender=function(){const p=P(MK.pid);if(p&&(p.t=='pb'||p.t=='cv')){MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');say('Kode akses '+(p.t=='pb'?'Photobooth':'CV')+' tidak dapat digunakan di Polaroid Maker.','warning','Kode tidak cocok')}_mkR()};
 // Polaroid Maker: kirim want:'pol' agar kode Photobooth/CV ditolak server
@@ -109,7 +124,7 @@ function pthumb(p){if(p.img)return null;
  if(p.t=='cv'&&tplName(p.tp))return`<div class="cvm">${cvHTML({...SMP,tpl:p.tp})}</div>`;return null}
 function pfix(th,p){const t=pthumb(p);if(t)th.innerHTML=t;else if(!p.img&&th.querySelector('span'))th.querySelector('span').textContent=p.t=='pb'?'📸':'📄'}
 const _rpd=renderProds;renderProds=function(){_rpd();document.querySelectorAll('#prods .card').forEach(c=>{const p=S.cfg.prods[+c.getAttribute('onclick').match(/\d+/)[0]];if(!p||(p.t!='pb'&&p.t!='cv'))return;
- pfix(c.querySelector('.th'),p);c.querySelector('small').textContent=p.t=='pb'?'PHOTOBOOTH · '+(LAY[p.lay]?LAY[p.lay][0].toUpperCase():'AKSES 10 MENIT'):'CV · '+(tplName(p.tp)||'MAKER').toUpperCase()})};
+ pfix(c.querySelector('.th'),p);c.querySelector('small').textContent=p.t=='pb'?'PHOTOBOOTH · '+(LAY[p.lay]?LAY[p.lay][0].toUpperCase():'AKSES SEPUASNYA'):'CV · '+(tplName(p.tp)||'MAKER').toUpperCase()})};
 const _det=detail;detail=function(i){_det(i);const p=S.cfg.prods[i],th=document.querySelector('#md .th');if(p&&th&&(p.t=='pb'||p.t=='cv'))pfix(th,p)};
 
 /* ---------- PHOTOBOOTH ---------- */
@@ -176,7 +191,7 @@ function cvHTML(d){const side=d.tpl=='modern'||d.tpl=='creative',ph=d.tpl=='ats'
  nm=`<h1>${esc(d.name)||'Nama Lengkap'}</h1><h2>${esc(d.title)}</h2>`;
  return side?`<div class="cv side t-${d.tpl}" style="--a:${d.acc}"><aside>${ph}<h3>Kontak</h3>${ct.map(c=>`<p>${c}</p>`).join('')}${sk?`<h3>Keahlian</h3>${sk}`:''}</aside><main>${nm}${main}</main></div>`
  :`<div class="cv t-${d.tpl}" style="--a:${d.acc}"><div class="hd">${ph}<div>${nm}<p class="ct">${ct.join(' · ')}</p></div></div>${main}</div>`}
-function cvD(){const w=$('#cvw'),p=$('#cvp');if(!p)return;p.innerHTML=cvHTML(CVD);const s=Math.min(1,w.clientWidth/794);p.style.transform=`scale(${s})`;w.style.height=p.offsetHeight*s+'px'}
+function cvD(){const w=$('#cvw'),p=$('#cvp');if(!p)return;p.innerHTML=cvHTML(CVD);if(!w.clientWidth)return;const s=Math.min(1,w.clientWidth/794);p.style.transform=`scale(${s})`;w.style.height=p.offsetHeight*s+'px'}
 window.addEventListener('resize',()=>cvD());
 function cvR(){const a=AX.cv,d=CVD,pr=P(a.pid);if(pr.tp&&tplName(pr.tp))d.tpl=pr.tp;
  const f=(l,k,ta)=>`<label>${l}</label>`+(ta?`<textarea rows="3" oninput="CVD.${k}=this.value;cvD()">${esc(d[k])}</textarea>`:`<input value="${esc(d[k])}" oninput="CVD.${k}=this.value;cvD()">`),
@@ -208,7 +223,7 @@ function sgUp(){const f=document.createElement('input');f.type='file';f.accept='
 const lib=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Gagal memuat pustaka unduhan. Periksa koneksi.'));document.head.appendChild(s)});
 async function cvDl(t){try{if(!window.html2canvas)await lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');if(t=='pdf'&&!window.jspdf)await lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
  if(!CVD.name.trim())return alert('Lengkapi nama dulu.');
- const c=await html2canvas($('#cvp'),{scale:2,backgroundColor:'#fff',useCORS:true,onclone:d=>{d.getElementById('cvp').style.transform='none';const w=d.getElementById('cvw');w.style.height='auto';w.style.overflow='visible'}}),nm='CV-'+CVD.name.trim().replace(/\s+/g,'-');
+ const c=await html2canvas($('#cvp'),{scale:2,backgroundColor:'#fff',useCORS:true,onclone:d=>{const bx=d.getElementById('cvbox');if(bx)bx.className='v-p';d.getElementById('cvp').style.transform='none';const w=d.getElementById('cvw');w.style.height='auto';w.style.overflow='visible'}}),nm='CV-'+CVD.name.trim().replace(/\s+/g,'-');
  if(t=='png'){c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm+'.png';a.click()},'image/png');return}
  const pdf=new jspdf.jsPDF('p','mm','a4'),H=c.height*210/c.width,img=c.toDataURL('image/jpeg',.95);let y=0;for(;;){pdf.addImage(img,'JPEG',0,-y,210,H);y+=297;if(y>=H-1)break;pdf.addPage()}pdf.save(nm+'.pdf')}catch(e){alert(e.message)}}
 
@@ -220,7 +235,7 @@ function seedProds(){let ch=0;const P0=S.cfg.prods;
  [['pb','lay',Object.keys(LAY)],['cv','tp',CVT.map(t=>t[0])]].forEach(([t,f,keys])=>{
   const nm=k=>t=='pb'?'Photobooth · '+LAY[k][0]:'CV · '+tplName(k);
   P0.filter(p=>p.t==t&&!p[f]).forEach(p=>{const k=keys.find(k=>!P0.some(q=>q.t==t&&q[f]==k));if(k){p[f]=k;p.n=nm(k);if(t=='pb'){p.w=LAY[k][3];p.h=LAY[k][4]}ch=1}});
-  keys.forEach(k=>{if(!P0.some(p=>p.t==t&&p[f]==k)){P0.push(t=='pb'?{id:'pb-'+k,t:'pb',lay:k,n:nm(k),p:15000,d:0,w:LAY[k][3],h:LAY[k][4],desc:'Akses Photobooth Maker 10 menit di 1 perangkat untuk layout '+LAY[k][0]+'. Ukuran bisa diatur, plus teks dan stiker.',img:''}:{id:'cv-'+k,t:'cv',tp:k,n:nm(k),p:20000,d:0,w:21,h:29.7,desc:'Buat CV dengan template '+tplName(k)+'. Isi sendiri, tambah foto dan tanda tangan, unduh PNG atau PDF.',img:''});ch=1}})});
+  keys.forEach(k=>{if(!P0.some(p=>p.t==t&&p[f]==k)){P0.push(t=='pb'?{id:'pb-'+k,t:'pb',lay:k,n:nm(k),p:15000,d:0,w:LAY[k][3],h:LAY[k][4],desc:'Akses Photobooth Maker tanpa batas waktu di 1 perangkat untuk layout '+LAY[k][0]+'. Ukuran bisa diatur, plus teks dan stiker.',img:''}:{id:'cv-'+k,t:'cv',tp:k,n:nm(k),p:20000,d:0,w:21,h:29.7,desc:'Buat CV dengan template '+tplName(k)+'. Isi sendiri, tambah foto dan tanda tangan, unduh PNG atau PDF. Akses 40 menit di 1 perangkat.',img:''});ch=1}})});
  if(ch){sv();rall();renderProds()}}
 admR=function(){seedProds();const T={o:'Pesanan',b:'Pembayaran',p:'Produk',m:'Banner',r:'Ulasan & Ticker',a:'Album',u:'Popup',s:'Pengaturan'};
  openM(`<h2>Dashboard Admin <button class="btn g" onclick="sessionStorage.removeItem('pin');closeM()">Keluar</button></h2><div class="tabs">${Object.entries(T).map(([k,v])=>`<button class="btn ${k==tab?'gold':'g'}" onclick="tab='${k}';admR()">${v}</button>`).join('')}</div><small id="svs" style="color:var(--gold)"></small><div id="ab">Memuat…</div>`,'adm');fill()};
@@ -228,6 +243,18 @@ let ordS='';
 const ordTxt=r=>{const c=r.cloneNode(true);c.querySelectorAll('select,button').forEach(x=>x.remove());return c.textContent.toLowerCase()};
 function ordQ(v){ordS=v;const q=v.trim().toLowerCase();document.querySelectorAll('#ol>.row').forEach(r=>r.style.display=!q||ordTxt(r).includes(q)?'':'none')}
 const _ao=AB.o;
-AB.o=async()=>{const h=(await _ao()).replace(/<button[^>]*claim:1[^>]*>.*?<\/button>/g,'').replace(' · sudah claim',''),t=document.createElement('template');t.innerHTML=h;
+AB.o=async()=>{const h=await _ao(),t=document.createElement('template');t.innerHTML=h;
  const rows=[...t.content.children].filter(e=>e.classList.contains('row')),q=ordS.trim().toLowerCase();rows.forEach(r=>{if(q&&!ordTxt(r).includes(q))r.style.display='none'});
  return`<input placeholder="🔍 Cari nama, WhatsApp, invoice, atau kode akses" value="${esc(ordS)}" oninput="ordQ(this.value)"><div id="ol">${rows.map(r=>r.outerHTML).join('')||'Belum ada pesanan.'}</div>`};
+
+/* ---------- Tampilan HP: tab Isi / Pratinjau untuk CV & Photobooth ---------- */
+const TB={pbbox:'f',cvbox:'f'};
+function mkTb(id,t,q){TB[id]=t;const b=$('#'+id);if(!b)return;b.classList.toggle('v-p',t=='p');b.classList.toggle('v-f',t!='p');
+ b.querySelectorAll('.mtabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==t));
+ id=='cvbox'?cvD():pbD();if(!q)b.scrollIntoView({block:'start'})}
+function mkTab(id){const b=$('#'+id),mk=b&&b.querySelector('.mk');if(!mk)return;
+ mk.children[0].classList.add('pvp');mk.children[1].classList.add('fmp');
+ if(!b.querySelector('.mtabs'))mk.insertAdjacentHTML('beforebegin',`<div class="mtabs"><button data-t="f" onclick="mkTb('${id}','f')">✏️ Isi / Edit</button><button data-t="p" onclick="mkTb('${id}','p')">👁 Pratinjau</button></div>`);
+ mkTb(id,TB[id],1)}
+const _cvR2=cvR;cvR=function(){_cvR2();mkTab('cvbox')};
+const _pbR2=pbR;pbR=function(){_pbR2();mkTab('pbbox')};
