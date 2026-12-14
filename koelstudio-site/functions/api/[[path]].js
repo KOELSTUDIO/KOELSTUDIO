@@ -26,6 +26,8 @@ const MIN=6e4;
 const THX='Terima kasih telah order di KOELSTUDIO, ditunggu order berikutnya! 💙';
 const TN={pol:'polaroid',tpl:'polaroid',pb:'Photobooth',cv:'CV',inv:'undangan'},TW={pol:'Polaroid Maker',pb:'Photobooth',cv:'CV'};
 const grp=t=>t=='tpl'?'pol':t;
+// Produk tanpa batas waktu: polaroid custom (tpl) dan photobooth (pb). Semua produk tetap terkunci 1 perangkat.
+const FREE=['tpl','pb'];
 // want = maker tempat kode dimasukkan (pol/pb/cv). Dicek SEBELUM perangkat dikunci & timer berjalan.
 const gate=async(R,c,code,did,want)=>{
  const o=await R("SELECT inv,pid,st,dev,exp,claims FROM orders WHERE code=? AND code!='' AND revoked=0",cut(code,20).toUpperCase()).first(),d=cut(did,40);
@@ -35,11 +37,11 @@ const gate=async(R,c,code,did,want)=>{
  if(!OK.includes(o.st))return{e:'Pembayaran belum dikonfirmasi admin. Tekan Hubungi Admin.',s:403};
  if(d.length<10)return{e:'Perangkat tidak dikenali. Muat ulang halaman.',s:400};
  if(o.dev&&o.dev!=d)return{e:'Kode ini sudah terkunci di perangkat pembeli lain. Hubungi admin bila kamu ganti perangkat.',s:403};
- const pr=c.prods.find(x=>x.id==o.pid)||{},tpl=pr.t=='tpl';let exp=o.exp||0;
- if(!tpl){if(!exp)exp=Date.now()+10*MIN;
+ const free=FREE.includes(t);let exp=o.exp||0;
+ if(!free){if(!exp)exp=Date.now()+(t=='cv'?40:10)*MIN;
   if(Date.now()>exp)return{e:'Waktu akses '+(TN[t]=='polaroid'?'':(TN[t]||'')+' ')+'sudah habis. '+THX,s:403,t}}
- await R('UPDATE orders SET dev=?,exp=? WHERE inv=?',d,tpl?0:exp,o.inv).run();
- return{o,pid:o.pid,left:tpl?0:exp-Date.now()}};
+ await R('UPDATE orders SET dev=?,exp=? WHERE inv=?',d,free?0:exp,o.inv).run();
+ return{o,pid:o.pid,left:free?0:exp-Date.now()}};
 
 export async function onRequest({request:q,env}){
  const url=new URL(q.url),p=url.pathname.replace(/^\/api\//,'').replace(/\/$/,'').split('/'),key=p.join('/'),m=q.method,DB=env.DB;
@@ -65,9 +67,9 @@ export async function onRequest({request:q,env}){
   if(key=='mine'){if(await lim(env,'m:'+ip,30,60))return E(TM,429);const l=(Array.isArray(B.invs)?B.invs:[]).slice(0,30).map(x=>String(x).toUpperCase());if(!l.length)return J({orders:[]});
    const r=await R(`SELECT inv,pid,item,total,pm,st,date,(code!='') AS hc FROM orders WHERE inv IN (${l.map(()=>'?').join(',')}) ORDER BY ts DESC`,...l).all();return J({orders:r.results})}
   if(key=='verify'){if(await lim(env,'v:'+ip,10,60))return E(TM,429);const g=await gate(R,await getCfg(),B.code,B.did,B.want);if(g.e)return J({e:g.e,t:g.t||''},g.s);return J({ok:1,pid:g.pid,left:g.left})}
-if(key=='mycode'){if(await lim(env,'mc:'+ip,30,60))return E(TM,429);const l=(Array.isArray(B.invs)?B.invs:[]).slice(0,30).map(x=>String(x).toUpperCase()),d=cut(B.did,40);if(!l.length)return J({codes:[]});const c=await getCfg();
- const r=await R(`SELECT inv,pid,item,code,dev,exp FROM orders WHERE inv IN (${l.map(()=>'?').join(',')}) AND st IN ('berhasil','selesai') AND code!='' AND revoked=0`,...l).all();
- return J({codes:r.results.filter(o=>(!o.dev||o.dev==d)&&((c.prods.find(x=>x.id==o.pid)||{}).t=='tpl'||!o.exp||Date.now()<=o.exp)).map(o=>({inv:o.inv,item:o.item,code:o.code,left:o.exp?o.exp-Date.now():0}))})}
+  if(key=='mycode'){if(await lim(env,'mc:'+ip,30,60))return E(TM,429);const l=(Array.isArray(B.invs)?B.invs:[]).slice(0,30).map(x=>String(x).toUpperCase()),d=cut(B.did,40);if(!l.length)return J({codes:[]});const c=await getCfg();
+   const r=await R(`SELECT inv,pid,item,code,dev,exp FROM orders WHERE inv IN (${l.map(()=>'?').join(',')}) AND st IN ('berhasil','selesai') AND code!='' AND revoked=0`,...l).all();
+   return J({codes:r.results.filter(o=>(!o.dev||o.dev==d)&&(FREE.includes((c.prods.find(x=>x.id==o.pid)||{}).t)||!o.exp||Date.now()<=o.exp)).map(o=>({inv:o.inv,item:o.item,code:o.code,left:FREE.includes((c.prods.find(x=>x.id==o.pid)||{}).t)?0:(o.exp?o.exp-Date.now():0)}))})}
   if(key=='logout'){if(await lim(env,'l:'+ip,10,60))return E(TM,429);const c=cut(B.code,20).toUpperCase();if(!c)return E('Kode tidak valid');await R("UPDATE orders SET revoked=1 WHERE code=? AND code!=''",c).run();return J({ok:1})}
   if(key=='review'){if(await lim(env,'r:'+ip,5,600))return E(TM,429);const o=await R('SELECT pid,st,name FROM orders WHERE inv=?',cut(B.inv,20).toUpperCase()).first(),s=Math.min(5,Math.max(1,+B.s||5));
    if(!o)return E('Kode invoice tidak ditemukan.');if(o.pid!=B.pid)return E('Invoice ini untuk produk lain.');if(!OK.includes(o.st))return E('Pembayaran invoice ini belum dikonfirmasi admin (status: '+o.st+').');
@@ -89,7 +91,6 @@ if(key=='mycode'){if(await lim(env,'mc:'+ip,30,60))return E(TM,429);const l=(Arr
    if(B.st){if(!ST.includes(B.st))return E('Status salah');await R('UPDATE orders SET st=? WHERE inv=?',B.st,B.inv).run()}
    if(B.hide!==undefined)await R('UPDATE orders SET hide=? WHERE inv=?',B.hide?1:0,B.inv).run();
    if(B.resetdev)await R("UPDATE orders SET dev='' WHERE inv=?",B.inv).run();
-   if(B.claim){const pr=(await getCfg()).prods.find(x=>x.id==o.pid);if(!pr||pr.t=='tpl')return E('Claim hanya untuk polaroid basic');if(!o.code)return E('Buat kode akses dulu');if(o.claims>=1)return E('Claim 5 menit sudah pernah diberikan');if(!o.exp||Date.now()<=o.exp)return E('Akses masih aktif atau belum dipakai. Claim hanya setelah waktu habis.');await R('UPDATE orders SET exp=?,claims=1 WHERE inv=?',Date.now()+5*MIN,B.inv).run()}
    let code=o.code;if(B.code){const pr=(await getCfg()).prods.find(x=>x.id==o.pid);if(pr&&pr.t=='inv')return E('Produk undangan tidak memakai kode akses');
     if(!OK.includes(B.st||o.st))return E('Ubah status ke berhasil/selesai dulu');if(!code||o.revoked){code='AK-'+rid(6);await R('UPDATE orders SET code=?,revoked=0 WHERE inv=?',code,B.inv).run()}}
    return J({ok:1,code})}
