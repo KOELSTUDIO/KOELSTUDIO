@@ -389,3 +389,24 @@ showMyCode=function(){const l=polActive();
  if(!l.length)return say('Tidak ada kode aktif untuk Polaroid. Kalau waktu habis, hubungi admin.','info','Kode tidak tersedia');
  openM(`<h2>Kode saya</h2>${l.map(c=>`<div class="row"><b>${esc(c.item)}</b> · ${esc(c.inv)}<br><b style="font-size:22px;color:var(--acc-d)">${esc(c.code)}</b><br><button class="btn gold" onclick="useCode('${esc(c.code)}')">Pakai kode ini</button></div>`).join('')}`)};
 console.log('koel-addon v12 aktif');
+
+/* ---------- v13: Kode akses Polaroid = tampilan Photobooth · Salin hanya untuk kode akses ---------- */
+// 1. Kotak terkunci Polaroid: label "Kode akses Polaroid" + tombol "Lihat kode saya" selalu tampil (sama seperti Photobooth)
+const _mkR13=mkRender;mkRender=function(){_mkR13();const ac=document.querySelector('#mkbox #ac');if(!ac)return;
+ const lb=ac.previousElementSibling;if(lb&&lb.tagName=='LABEL')lb.textContent='Kode akses Polaroid';
+ ac.placeholder='Masukkan kode akses';const v=$('#vc');if(v)v.style.display=''};
+const _mcLoad13=mcLoad;mcLoad=async function(){await _mcLoad13();const v=$('#vc');if(v)v.style.display=''};
+showMyCode=(f=>async function(){await _mcLoad13();return f()})(showMyCode);
+
+// 2. Admin: tombol Salin hanya di sebelah kode akses (bukan invoice), berlaku untuk semua format kode
+cpScan=function(root){if(!root)return;
+ root.querySelectorAll('button[onclick^="mkCode"]').forEach(btn=>{const b=btn.nextElementSibling;
+  if(!b||b.tagName!='B')return;const c=b.textContent.trim();if(!c)return;
+  if(b.nextElementSibling&&b.nextElementSibling.classList.contains('cpb'))return;b.after(cpBtn(c))})};
+
+// 3. Notifikasi WA menyebut jenis kode sesuai produk (Polaroid / Photobooth / CV)
+notif=function(inv){const o=A.o.find(x=>x.inv==inv),m={pending:'sedang menunggu verifikasi',berhasil:'BERHASIL',selesai:'SELESAI',gagal:'GAGAL, silakan hubungi admin'},
+ t0=P(o.pid)?.t,nm=t0=='pb'?'Photobooth':t0=='cv'?'CV':'Polaroid';
+ let t=`Halo ${o.name}, pembayaran invoice ${o.inv} (${o.item}) ${m[o.st]}.`;if(o.code)t+=`\nKode akses ${nm} kamu: ${o.code}`;
+ window.open(`https://wa.me/${String(o.wa).replace(/^0/,'62')}?text=${encodeURIComponent(t)}`,'_blank')};
+console.log('koel-addon v13 aktif');
