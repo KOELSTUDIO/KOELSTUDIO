@@ -23,6 +23,7 @@ CREATE INDEX IF NOT EXISTS rl_k ON rl(k, ts);`).then(()=>env.DB.exec("ALTER TABL
 .then(()=>env.DB.exec("ALTER TABLE orders ADD COLUMN dev TEXT DEFAULT ''").catch(()=>{}))
 .then(()=>env.DB.exec("ALTER TABLE orders ADD COLUMN exp INTEGER DEFAULT 0").catch(()=>{}))
 .then(()=>env.DB.exec("ALTER TABLE orders ADD COLUMN claims INTEGER DEFAULT 0").catch(()=>{}))
+.then(()=>env.DB.exec("ALTER TABLE orders ADD COLUMN odid TEXT DEFAULT ''").catch(()=>{}))
 .catch(e=>{ready=null;throw e}));
 const mac=async(env,x)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(env.ADMIN_PIN||'k')),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(x))).slice(0,6),b=>b.toString(16).padStart(2,'0')).join('')};
 const TM='Terlalu banyak permintaan. Coba lagi beberapa saat.';
@@ -70,10 +71,17 @@ export async function onRequest({request:q,env}){
   if(key=='order'){if(await lim(env,'o:'+ip,5,600))return E(TM,429);const c=await getCfg(),pr=c.prods.find(x=>x.id==B.pid),pm=c.pay.find(x=>x.n==B.pm);const name=cut(B.name,60),wa=cut(B.wa,20).replace(/[^\d+]/g,'');
    if(!pr||!pm||!name||wa.length<8)return E('Data pesanan tidak lengkap');
    const inv='KS-'+rid(6),total=Math.round(pr.p*(1-(pr.d||0)/100)),date=new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta'});
-   await R("INSERT INTO orders(inv,name,wa,pid,item,total,pm,st,date,ts) VALUES(?,?,?,?,?,?,?,'pending',?,?)",inv,name,wa,pr.id,pr.n,total,pm.n,date,Date.now()).run();
+   await R("INSERT INTO orders(inv,name,wa,pid,item,total,pm,st,date,ts,odid) VALUES(?,?,?,?,?,?,?,'pending',?,?,?)",inv,name,wa,pr.id,pr.n,total,pm.n,date,Date.now(),cut(B.did,40)).run();
    return J({inv,total,item:pr.n,pm:pm.n,date})}
   if(key=='mine'){if(await lim(env,'m:'+ip,30,60))return E(TM,429);const l=(Array.isArray(B.invs)?B.invs:[]).slice(0,30).map(x=>String(x).toUpperCase());if(!l.length)return J({orders:[]});
-   const r=await R(`SELECT inv,pid,item,total,pm,st,date,(code!='') AS hc FROM orders WHERE inv IN (${l.map(()=>'?').join(',')}) ORDER BY ts DESC`,...l).all();return J({orders:r.results})}
+   const d=cut(B.did,40),c=await getCfg(),now=Date.now();
+   const r=await R(`SELECT inv,pid,item,total,pm,st,date,code,dev,exp,odid,revoked FROM orders WHERE inv IN (${l.map(()=>'?').join(',')}) ORDER BY ts DESC`,...l).all();
+   return J({orders:r.results.map(o=>{const t=(c.prods.find(x=>x.id==o.pid)||{}).t,has=!!o.code&&!o.revoked&&OK.includes(o.st),
+    // cs: ok = kode tampil · old = kode lama AK · other = terkunci di perangkat lain · hidden = bukan perangkat pembeli · none = belum ada kode
+    cs=!has?'none':OLD(o.code)?'old':(d.length>=10&&(o.dev==d||(!o.dev&&o.odid==d)))?'ok':o.dev?'other':'hidden',
+    free=FREE.includes(t);
+    return{inv:o.inv,pid:o.pid,item:o.item,total:o.total,pm:o.pm,st:o.st,date:o.date,hc:has?1:0,cs,code:cs=='ok'?o.code:'',
+     free:free?1:0,started:o.exp?1:0,left:free||!o.exp?0:Math.max(0,o.exp-now),dur:t=='cv'?40:10}})})}
   if(key=='verify'){if(await lim(env,'v:'+ip,10,60))return E(TM,429);const g=await gate(R,await getCfg(),B.code,B.did,B.want);if(g.e)return J({e:g.e,t:g.t||''},g.s);return J({ok:1,pid:g.pid,left:g.left})}
   if(key=='mycode'){if(await lim(env,'mc:'+ip,30,60))return E(TM,429);const l=(Array.isArray(B.invs)?B.invs:[]).slice(0,30).map(x=>String(x).toUpperCase()),d=cut(B.did,40);if(!l.length)return J({codes:[]});const c=await getCfg();
    const r=await R(`SELECT inv,pid,item,code,dev,exp FROM orders WHERE inv IN (${l.map(()=>'?').join(',')}) AND st IN ('berhasil','selesai') AND code!='' AND code NOT LIKE 'AK-%' AND revoked=0`,...l).all();
