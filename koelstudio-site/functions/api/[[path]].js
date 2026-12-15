@@ -107,7 +107,9 @@ export async function onRequest({request:q,env}){
    if(B.st){if(!ST.includes(B.st))return E('Status salah');await R('UPDATE orders SET st=? WHERE inv=?',B.st,B.inv).run()}
    if(B.hide!==undefined)await R('UPDATE orders SET hide=? WHERE inv=?',B.hide?1:0,B.inv).run();
    if(B.resetdev)await R("UPDATE orders SET dev='' WHERE inv=?",B.inv).run();
-   let code=o.code;if(B.code){const pr=(await getCfg()).prods.find(x=>x.id==o.pid);if(pr&&pr.t=='inv')return E('Produk undangan tidak memakai kode akses');
+   // Kode otomatis: saat status diubah ke berhasil/selesai, kode akses langsung dibuat (kecuali undangan)
+   let code=o.code;const auto=!B.code&&B.st&&OK.includes(B.st);if(B.code||auto){const pr=(await getCfg()).prods.find(x=>x.id==o.pid);
+    if(pr&&pr.t=='inv'){if(auto)return J({ok:1,code});return E('Produk undangan tidak memakai kode akses')}
     if(!OK.includes(B.st||o.st))return E('Ubah status ke berhasil/selesai dulu');if(!code||o.revoked||OLD(code)){code=await newCode(R,pr&&pr.t);await R('UPDATE orders SET code=?,revoked=0 WHERE inv=?',code,B.inv).run()}}
    return J({ok:1,code})}
   if(key=='admin/review/del'){await R('DELETE FROM reviews WHERE inv=?',B.inv).run();return J({ok:1})}
