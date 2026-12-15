@@ -396,7 +396,9 @@ const _mkR13=mkRender;mkRender=function(){_mkR13();const ac=document.querySelect
  const lb=ac.previousElementSibling;if(lb&&lb.tagName=='LABEL')lb.textContent='Kode akses Polaroid';
  ac.placeholder='Masukkan kode akses';const v=$('#vc');if(v)v.style.display=''};
 const _mcLoad13=mcLoad;mcLoad=async function(){await _mcLoad13();const v=$('#vc');if(v)v.style.display=''};
-showMyCode=(f=>async function(){await _mcLoad13();return f()})(showMyCode);
+showMyCode=(f=>async function(){await mcLoad();return f()})(showMyCode);
+// v14: tombol "Lihat kode saya" Polaroid dikunci selalu tampil (tidak berkedip saat data kode dimuat ulang)
+document.head.insertAdjacentHTML('beforeend','<style>#mkbox #vc{display:inline-block!important}</style>');
 
 // 2. Admin: tombol Salin hanya di sebelah kode akses (bukan invoice), berlaku untuk semua format kode
 cpScan=function(root){if(!root)return;
@@ -409,4 +411,4 @@ notif=function(inv){const o=A.o.find(x=>x.inv==inv),m={pending:'sedang menunggu 
  t0=P(o.pid)?.t,nm=t0=='pb'?'Photobooth':t0=='cv'?'CV':'Polaroid';
  let t=`Halo ${o.name}, pembayaran invoice ${o.inv} (${o.item}) ${m[o.st]}.`;if(o.code)t+=`\nKode akses ${nm} kamu: ${o.code}`;
  window.open(`https://wa.me/${String(o.wa).replace(/^0/,'62')}?text=${encodeURIComponent(t)}`,'_blank')};
-console.log('koel-addon v13 aktif');
+console.log('koel-addon v14 aktif');
