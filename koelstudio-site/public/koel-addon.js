@@ -412,3 +412,62 @@ notif=function(inv){const o=A.o.find(x=>x.inv==inv),m={pending:'sedang menunggu 
  let t=`Halo ${o.name}, pembayaran invoice ${o.inv} (${o.item}) ${m[o.st]}.`;if(o.code)t+=`\nKode akses ${nm} kamu: ${o.code}`;
  window.open(`https://wa.me/${String(o.wa).replace(/^0/,'62')}?text=${encodeURIComponent(t)}`,'_blank')};
 console.log('koel-addon v14 aktif');
+
+
+/* ---------- v15: RIWAYAT baru — kode akses, sisa waktu, Buka Maker, Bayar sekarang, Beli lagi, filter ----------
+   Kode akses hanya dikirim server ke perangkat pembeli (perangkat yang memesan / yang sudah membuka kode). */
+document.head.insertAdjacentHTML('beforeend',`<style>
+#hflt{margin:8px 0 14px}#hflt button{padding:6px 14px;font-size:12.5px}
+.hrw{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;font:14px/1.55 var(--sans)}
+.hrw .hh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hrw .hm{color:var(--mut);font-size:12.5px;margin-top:2px}
+.hst{font:700 11px var(--sans);padding:4px 11px;border-radius:99px;white-space:nowrap;flex:none}
+.hst.ok{background:#DDF1E4;color:#23774A}.hst.pd{background:#FBF0D6;color:#8A5A0B}.hst.no{background:#F6DDE0;color:#9B2C3B}
+.hcd{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:10px 12px;margin:10px 0 6px}
+.hcd b{flex:1;font:600 18px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--ink);overflow-wrap:anywhere}
+.hcd .cpb{margin:0}
+.hnt{color:var(--mut);font-size:12.5px;margin:8px 0 4px}
+.hbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.hbt .btn{padding:8px 16px;font-size:13px;margin:0}
+@media(max-width:700px){.hbt .btn{flex:1 1 auto}.hcd b{font-size:16px}}
+</style>`);
+let hf='all',HR=[],hT=0;
+const hGrp=pid=>{const t=P(pid)?.t;return t=='tpl'?'pol':t};
+const MKN={pol:['Polaroid Maker','#maker'],pb:['Photobooth','#photobooth'],cv:['CV Maker','#cvmaker']};
+const HSTN={pending:['Menunggu bayar','pd'],berhasil:['Berhasil','ok'],selesai:['Selesai','ok'],gagal:['Gagal','no']};
+hist=function(){hf='all';openM(`<h2>Riwayat Pembelian</h2><div class="flt" id="hflt"></div><div id="hr">Memuat…</div><div class="row" style="margin-top:14px"><label>Pesanan dari perangkat lain? Tambahkan dengan kode invoice</label><input id="hq" placeholder="KS-XXXXXX"><button class="btn g" onclick="addInv()">Tambahkan</button></div>`);loadHist()};
+loadHist=async function(){const m=my(),el=$('#hr');if(!el)return;
+ if(!m.length){$('#hflt').innerHTML='';el.innerHTML='<p style="color:var(--mut)">Belum ada pembelian di perangkat ini.</p>';return}
+ try{HR=(await api('mine',{invs:m.map(x=>x.inv),did:DID})).orders.map(o=>({...o,until:o.left?Date.now()+o.left:0}));hRender()}catch(e){el.textContent=e.message}};
+function hTime(o){if(o.free)return'∞ Tanpa batas waktu · 1 perangkat';
+ if(!o.started)return`⏱ Akses ${o.dur} menit, mulai dihitung saat kode dibuka`;
+ const ms=o.until-Date.now();if(ms<=0)return'⏱ Waktu akses sudah habis';const s=Math.ceil(ms/1000);return`⏱ Sisa waktu ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+function hRow(o){const g=hGrp(o.pid),mk=MKN[g],[sn,sc]=HSTN[o.st]||[o.st,'pd'],paid=OK.includes(o.st),i=S.cfg.prods.findIndex(p=>p.id==o.pid),
+ inv=esc(o.inv),beli=i>=0?`<button class="btn g" onclick="hBuy('${esc(o.pid)}')">Beli lagi</button>`:'',
+ ul=`<button class="btn g" onclick="reviewForm('${esc(o.pid)}','${inv}')">Beri ulasan</button>`,ha=`<button class="btn g" onclick="contact('${inv}')">Hubungi admin</button>`;
+ let mid='',bt='';
+ if(o.st=='pending'){mid='<p class="hnt">Kode akses muncul di sini setelah admin mengonfirmasi pembayaran.</p>';bt=`<button class="btn gold" onclick="hPay('${inv}')">Bayar sekarang</button>${ha}`}
+ else if(o.st=='gagal'){mid='<p class="hnt">Pembayaran tidak terverifikasi. Hubungi admin bila kamu sudah transfer.</p>';bt=ha+beli}
+ else if(g=='inv'){mid='<p class="hnt">Hubungi admin untuk request desain undanganmu.</p>';bt=ha+ul}
+ else{const live=o.free||!o.started||o.until>Date.now();
+  if(o.cs=='ok'){mid=`<div class="hcd"><b>${esc(o.code)}</b><button type="button" class="cpb" onclick="cpCode(this,'${esc(o.code)}')">Salin</button></div><p class="hnt hcd-t" data-inv="${inv}">${hTime(o)}</p>`;
+   bt=(mk&&live?`<button class="btn gold" onclick="hOpen('${inv}')">Buka ${mk[0]}</button>`:'')+beli+ul+(live?'':ha)}
+  else{mid=`<p class="hnt">${{none:'Admin sedang menyiapkan kode aksesmu.',old:'Kode akses lama sudah tidak berlaku. Hubungi admin untuk kode baru.',other:'Kode sudah dipakai di perangkat lain. Hubungi admin bila kamu ganti perangkat.',hidden:'Kode akses hanya tampil di perangkat pembeli. Cek WhatsApp dari admin.'}[o.cs]||''}</p>`;bt=ha+beli+ul}}
+ return`<div class="hrw"><div class="hh"><div><b>${esc(o.item)}</b> · ${rp(o.total)}<div class="hm">${inv} · ${esc(o.date)} · ${esc(o.pm)}</div></div><span class="hst ${sc}">${sn}</span></div>${mid}<div class="hbt">${bt}</div></div>`}
+function hRender(){const f=$('#hflt'),el=$('#hr');if(!el)return;
+ f.innerHTML=[['all','Semua'],['pol','Polaroid'],['pb','Photobooth'],['cv','CV']].map(([k,v])=>`<button class="${k==hf?'on':''}" onclick="hf='${k}';hRender()">${v}</button>`).join('');
+ const l=HR.filter(o=>hf=='all'||hGrp(o.pid)==hf);el.innerHTML=l.map(hRow).join('')||'<p style="color:var(--mut)">Tidak ada pesanan untuk kategori ini.</p>'}
+clearInterval(hT);hT=setInterval(()=>{document.querySelectorAll('#hr .hcd-t').forEach(e=>{const o=HR.find(x=>x.inv==e.dataset.inv);if(o)e.textContent=hTime(o)})},1000);
+function hGo(sel){const t=document.querySelector(sel);if(!t)return;if(typeof lenis!='undefined'&&lenis.scrollTo)lenis.scrollTo(t,{offset:-70});else t.scrollIntoView({behavior:'smooth'})}
+async function hOpen(inv){const o=HR.find(x=>x.inv==inv);if(!o||!o.code)return;const g=hGrp(o.pid),mk=MKN[g];closeM();
+ if(g=='pb'||g=='cv'){await axGo(g,o.code);setTimeout(()=>hGo(mk[1]),150);return}
+ try{const r=await api('verify',{code:o.code,did:DID,want:'pol'});MK={code:o.code,pid:r.pid,exp:r.left?Date.now()+r.left:0};localStorage.ac=o.code;localStorage.acp=r.pid;mkRender();setTimeout(()=>hGo(mk[1]),150)}catch(e){alert(e.message)}}
+function hBuy(pid){const i=S.cfg.prods.findIndex(p=>p.id==pid);if(i<0)return alert('Produk ini sudah tidak tersedia.');checkout(i)}
+async function hPay(inv){const o=HR.find(x=>x.inv==inv);if(!o)return;await syncPay();
+ const k=S.cfg.pay.findIndex(m=>m.n==o.pm&&!m.off),m=S.cfg.pay[k];
+ const t=`*INVOICE KOELSTUDIO*\nInvoice: ${o.inv}\nProduk: ${o.item}\nTotal: ${rp(o.total)}\nMetode: ${o.pm}\nTanggal: ${o.date}\n\nSaya sudah/akan transfer. Bukti transfer saya kirim di chat ini.`,link=`https://wa.me/${WA()}?text=${encodeURIComponent(t)}`;
+ openM(`<h2>Bayar pesanan</h2><div class="row"><b>${esc(o.item)}</b><br>Invoice <b style="color:var(--gold)">${esc(o.inv)}</b> · Total <b>${rp(o.total)}</b></div>
+ ${m?`<div class="row"><b>${esc(m.n)}</b><br>${esc(m.d)}${m.qris?`<div id="qrx" style="margin-top:8px"></div><small style="color:var(--mut)">Nominal otomatis: <b>${rp(o.total)}</b></small>`:(m.img?`<br><img src="${esc(m.img)}" style="max-width:220px;margin-top:8px;border-radius:8px">`:'')}</div>`:`<div class="row" style="color:#9B2C3B">Metode ${esc(o.pm)} sedang tidak tersedia. Hubungi admin untuk metode lain.</div>`}
+ <p style="margin:8px 0;font-size:13.5px">Setelah transfer, kirim invoice dan bukti transfer ke WhatsApp admin.</p>
+ <a class="btn gold" style="display:inline-block;text-decoration:none" href="${link}" target="_blank">Kirim Invoice via WhatsApp</a> <button class="btn g" onclick="hist()">‹ Kembali ke Riwayat</button>`);
+ if(m&&m.qris)drawQris(m,o.total)}
+console.log('koel-addon v15 aktif');
