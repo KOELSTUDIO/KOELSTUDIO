@@ -434,7 +434,7 @@ let hf='all',HR=[],hT=0;
 const hGrp=pid=>{const t=P(pid)?.t;return t=='tpl'?'pol':t};
 const MKN={pol:['Polaroid Maker','#maker'],pb:['Photobooth','#photobooth'],cv:['CV Maker','#cvmaker']};
 const HSTN={pending:['Menunggu bayar','pd'],berhasil:['Berhasil','ok'],selesai:['Selesai','ok'],gagal:['Gagal','no']};
-hist=function(){hf='all';openM(`<h2>Riwayat Pembelian</h2><div class="flt" id="hflt"></div><div id="hr">Memuat…</div><div class="row" style="margin-top:14px"><label>Pesanan dari perangkat lain? Tambahkan dengan kode invoice</label><input id="hq" placeholder="KS-XXXXXX"><button class="btn g" onclick="addInv()">Tambahkan</button></div>`);loadHist()};
+hist=function(){hf='all';openM(`<h2>Riwayat Pembelian</h2><div class="flt" id="hflt"></div><div id="hr">Memuat…</div><div class="row" style="margin-top:14px"><label>Pesanan tidak muncul?</label><p style="font-size:13px;color:var(--mut);margin:4px 0 10px">Riwayat diperbarui otomatis. Kalau pesananmu belum muncul, tekan Refresh atau hubungi admin.</p><button class="btn g" id="hrf" onclick="hRefresh()">↻ Refresh</button> <button class="btn g" onclick="contact()">Hubungi Admin</button></div>`);loadHist()};
 loadHist=async function(){const m=my(),el=$('#hr');if(!el)return;
  if(!m.length){$('#hflt').innerHTML='';el.innerHTML='<p style="color:var(--mut)">Belum ada pembelian di perangkat ini.</p>';return}
  try{HR=(await api('mine',{invs:m.map(x=>x.inv),did:DID})).orders.map(o=>({...o,until:o.left?Date.now()+o.left:0}));hRender()}catch(e){el.textContent=e.message}};
@@ -470,4 +470,12 @@ async function hPay(inv){const o=HR.find(x=>x.inv==inv);if(!o)return;await syncP
  <p style="margin:8px 0;font-size:13.5px">Setelah transfer, kirim invoice dan bukti transfer ke WhatsApp admin.</p>
  <a class="btn gold" style="display:inline-block;text-decoration:none" href="${link}" target="_blank">Kirim Invoice via WhatsApp</a> <button class="btn g" onclick="hist()">‹ Kembali ke Riwayat</button>`);
  if(m&&m.qris)drawQris(m,o.total)}
-console.log('koel-addon v15 aktif');
+// v16: Riwayat diperbarui otomatis tiap 8 detik selama terbuka (tanpa kedip, filter tetap)
+let hSig='';const _lh16=loadHist,hSg=r=>JSON.stringify(r.map(o=>[o.inv,o.st,o.cs,o.code,o.started,o.free]));
+loadHist=async function(quiet){const m=my(),el=$('#hr');if(!el)return;if(!quiet||!m.length){await _lh16();hSig=hSg(HR);return}
+ try{const r=(await api('mine',{invs:m.map(x=>x.inv),did:DID})).orders,sg=hSg(r);
+  if(sg==hSig||!$('#hr'))return;hSig=sg;HR=r.map(o=>({...o,until:o.left?Date.now()+o.left:0}));hRender()}catch(e){}};
+async function hRefresh(){const b=$('#hrf');if(b){b.disabled=true;b.textContent='Memuat…'}await loadHist();
+ if(b){b.disabled=false;b.textContent='✓ Diperbarui';setTimeout(()=>{if(b.isConnected)b.textContent='↻ Refresh'},1500)}}
+setInterval(()=>{if($('#hr')&&$('#ov').classList.contains('on'))loadHist(1)},8000);
+console.log('koel-addon v16 aktif');
