@@ -348,7 +348,7 @@ function selPay(k){pm=k;S.cfg.pay.forEach((_,j)=>$('#pm'+j)?.classList.toggle('o
   if(m.qris)drawQris(m,cur)}}
 async function order(i){const p=S.cfg.prods[i],name=$('#cn').value.trim(),wa=$('#cw').value.trim();if(!name||!wa)return alert('Lengkapi nama dan WhatsApp');
  await syncPay();if(pm<0||!S.cfg.pay[pm]||S.cfg.pay[pm].off){renderPays();return alert('Metode pembayaran yang dipilih sedang tidak tersedia. Silakan pilih metode lain.')}
- $('#ob').disabled=true;try{const o=await api('order',{name,wa,pid:p.id,pm:S.cfg.pay[pm].n}),l=my();l.push({inv:o.inv,pid:p.id});localStorage.my=JSON.stringify(l);
+ $('#ob').disabled=true;try{const o=await api('order',{name,wa,pid:p.id,pm:S.cfg.pay[pm].n,did:DID}),l=my();l.push({inv:o.inv,pid:p.id});localStorage.my=JSON.stringify(l);
   const t=`*INVOICE KOELSTUDIO*\nInvoice: ${o.inv}\nNama: ${name}\nProduk: ${o.item}\nTotal: ${rp(o.total)}\nMetode: ${o.pm}\nTanggal: ${o.date}\n\nSaya sudah/akan transfer. Bukti transfer saya kirim di chat ini.`,link=`https://wa.me/${WA()}?text=${encodeURIComponent(t)}`;
   window.open(link,'_blank');const qm=S.cfg.pay[pm];
   openM(`<h2>Invoice dibuat</h2>${qm.qris?'<div id="qrx" style="margin:10px 0"></div>':''}<p>Kode invoice: <b style="color:var(--gold);font-size:22px">${o.inv}</b></p><p style="margin:8px 0">Total ${rp(o.total)} via ${esc(o.pm)}. Kirim invoice dan bukti transfer ke WhatsApp admin.${p.t=='inv'?' Setelah itu, hubungi admin untuk request undangan sesuai keinginanmu.':''} Pesanan tercatat otomatis di menu Riwayat.</p><a class="btn gold" style="display:inline-block;text-decoration:none" href="${link}" target="_blank">Kirim Invoice via WhatsApp</a> <button class="btn g" onclick="contact('${o.inv}')">Hubungi Admin</button>`);if(qm.qris)drawQris(qm,o.total)}catch(e){alert(e.message);$('#ob').disabled=false}}
@@ -464,7 +464,7 @@ document.querySelectorAll('.split').forEach(el=>{el.innerHTML=el.textContent.tri
  if(MK.code)api('verify',{code:MK.code,did:DID}).then(r=>{MK.pid=r.pid;MK.exp=r.left?Date.now()+r.left:0;localStorage.acp=r.pid;mkRender()}).catch(e=>{say(e.message,'warning','Akses ditutup');MK={code:'',pid:''};localStorage.removeItem('ac');localStorage.removeItem('acp');mkRender()});else mkRender();
  setTimeout(()=>showPop(0),1200);setInterval(()=>refresh().catch(()=>{}),60000)})();
 </script>
-<script src="koel-addon.js?v=14"></script>
+<script src="koel-addon.js?v=15"></script>
 <!-- ===== KOEL-IAB: perbaikan untuk browser bawaan Instagram / TikTok / Facebook ===== -->
 <style>
 #iabBar{display:flex;align-items:center;gap:10px;background:#1E2D33;color:#E0EDEE;padding:10px 14px;font:500 13px/1.4 var(--sans)}
