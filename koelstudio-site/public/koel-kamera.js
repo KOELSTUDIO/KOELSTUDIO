@@ -1,9 +1,9 @@
 /* ===== KOELSTUDIO KAMERA v1: foto langsung dari HP untuk Photobooth & Polaroid =====
-   Pasang SETELAH koel-addon.js:  <script src="koel-kamera.js?v=1"></script>
+   Pasang SETELAH koel-addon.js:  <script src="koel-kamera.js?v=2"></script>
 
    MODE UJI: selama false, tombol kamera hanya tampil kalau web dibuka lewat
    https://koelstudio.my.id/?kamera=1   Ubah jadi true supaya tampil untuk semua pembeli. */
-const KAMERA_UNTUK_SEMUA=false;
+const KAMERA_UNTUK_SEMUA=true;
 
 (function(){
  let uji=false;try{if(new URLSearchParams(location.search).get('kamera')=='1')sessionStorage.kmuji='1';uji=sessionStorage.kmuji=='1'}catch(e){}
